@@ -1,0 +1,16 @@
+{
+  "tahun_mulai": 2016,
+  "tahun_akhir": 2026,
+  "scopus": "TITLE-ABS-KEY((\"multi-label\" OR \"multilabel\" OR \"multi-label classification\" OR \"multilabel classification\") AND (\"cyberbullying\" OR \"hate speech\" OR \"sarcasm\" OR \"offensive language\" OR \"abusive language\" OR \"toxic comment*\") AND (\"TikTok\" OR \"Twitter\" OR \"tweets\" OR \"social media\" OR \"user comments\") AND (\"IndoBERT\" OR \"BERT\" OR \"BiLSTM\" OR \"hybrid model\" OR \"hybrid approach\" OR \"lexical features\" OR \"lexicon-based\")) AND (DOCTYPE(ar) OR DOCTYPE(cp)) AND LANGUAGE(english)",
+  "wos": "TS=(\"multi-label\" OR \"multilabel\" OR \"multi-label classification\" OR \"multilabel classification\") AND TS=(\"cyberbullying\" OR \"hate speech\" OR \"sarcasm\" OR \"offensive language\" OR \"abusive language\" OR \"toxic comment*\") AND TS=(\"TikTok\" OR \"Twitter\" OR \"tweets\" OR \"social media\" OR \"user comments\") AND TS=(\"IndoBERT\" OR \"BERT\" OR \"BiLSTM\" OR \"hybrid model\" OR \"hybrid approach\" OR \"lexical features\" OR \"lexicon-based\")",
+  "sciencedirect": [
+    {
+      "title": "\"cyberbullying\" OR \"hate speech\" OR \"sarcasm\" OR \"offensive language\" OR \"toxic comment\"",
+      "qs": "(\"multi-label\" OR multilabel) AND (\"IndoBERT\" OR BERT OR BiLSTM OR \"hybrid model\") AND (TikTok OR Twitter OR \"social media\")"
+    },
+    {
+      "title": "\"multi-label\" OR multilabel OR IndoBERT OR BiLSTM",
+      "qs": "(\"cyberbullying\" OR \"hate speech\" OR sarcasm) AND (TikTok OR Twitter OR tweets OR \"social media comments\")"
+    }
+  ]
+}

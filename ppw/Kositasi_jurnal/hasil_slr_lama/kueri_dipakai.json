@@ -1,0 +1,16 @@
+{
+  "tahun_mulai": 2016,
+  "tahun_akhir": 2026,
+  "scopus": "TITLE-ABS-KEY((\"Sentinel-2\" OR \"multispectral imagery\" OR \"optical satellite data\" OR \"agricultural fields\") AND (\"cloud removal\" OR \"cloud reconstruction\" OR \"gap-filling\" OR \"deep learning\" OR \"CNN\" OR \"GAN\" OR \"Transformer\") AND (\"traditional methods\" OR \"cloud masking\" OR \"without cloud removal\" OR \"statistical methods\") AND (\"classification accuracy\" OR \"Overall Accuracy\" OR \"OA\" OR \"F1-Score\" OR \"Kappa coefficient\" OR \"performance improvement\") AND (\"agricultural land cover classification\" OR \"crop type mapping\" OR \"precision agriculture\" OR \"remote sensing\")) AND (DOCTYPE(ar) OR DOCTYPE(cp)) AND LANGUAGE(english)",
+  "wos": "TS=(\"Sentinel-2\" OR \"multispectral imagery\" OR \"optical satellite data\" OR \"agricultural fields\") AND TS=(\"cloud removal\" OR \"cloud reconstruction\" OR \"gap-filling\" OR \"deep learning\" OR \"CNN\" OR \"GAN\" OR \"Transformer\") AND TS=(\"traditional methods\" OR \"cloud masking\" OR \"without cloud removal\" OR \"statistical methods\") AND TS=(\"classification accuracy\" OR \"Overall Accuracy\" OR \"OA\" OR \"F1-Score\" OR \"Kappa coefficient\" OR \"performance improvement\") AND TS=(\"agricultural land cover classification\" OR \"crop type mapping\" OR \"precision agriculture\" OR \"remote sensing\")",
+  "sciencedirect": [
+    {
+      "title": "\"cloud removal\" OR \"cloud reconstruction\" OR \"gap-filling\" OR \"cloud-free\" OR \"cloud masking\"",
+      "qs": "(\"Sentinel-2\" OR \"multispectral imagery\" OR \"optical satellite data\") AND (\"crop type mapping\" OR \"agricultural land cover classification\" OR \"precision agriculture\") AND (\"deep learning\" OR CNN OR GAN OR Transformer)"
+    },
+    {
+      "title": "\"crop type mapping\" OR \"agricultural land cover\" OR \"precision agriculture\" OR \"agricultural fields\" OR \"Sentinel-2\"",
+      "qs": "(\"cloud removal\" OR \"cloud reconstruction\" OR \"gap-filling\") AND (\"classification accuracy\" OR \"Overall Accuracy\" OR \"F1-Score\" OR \"Kappa coefficient\")"
+    }
+  ]
+}
