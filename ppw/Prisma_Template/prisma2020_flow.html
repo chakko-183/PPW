@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Template Flow Diagram PRISMA 2020 – SLR Tutupan Awan LULC Pertanian</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5d6675; --line:#d9dee6; --bg:#f6f7f9; --accent:#2f6db3; --warn:#b03a2e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); font-size:14px; }
+  header { padding:18px 22px 12px; border-bottom:1px solid var(--line); background:#fff; }
+  h1 { font-size:19px; margin:0 0 4px; }
+  header p { margin:0; color:var(--muted); font-size:13px; }
+  .wrap { display:grid; grid-template-columns: 380px 1fr; gap:0; min-height:calc(100vh - 70px); }
+  aside { background:#fff; border-right:1px solid var(--line); padding:14px 16px 40px; overflow:auto; max-height:calc(100vh - 70px); }
+  main { padding:16px 20px 40px; overflow:auto; }
+  fieldset { border:1px solid var(--line); border-radius:8px; margin:0 0 12px; padding:8px 10px 10px; }
+  legend { font-weight:600; font-size:13px; padding:0 4px; color:var(--accent); }
+  .row { display:grid; grid-template-columns: 1fr 78px; gap:6px; margin:4px 0; align-items:center; }
+  .row label { font-size:13px; color:var(--muted); }
+  input { width:100%; font:inherit; font-size:13px; padding:5px 7px; border:1px solid var(--line); border-radius:5px; background:#fff; color:var(--ink); }
+  input[type=number] { text-align:right; }
+  input:focus { outline:2px solid #bcd3ee; border-color:var(--accent); }
+  .calc { font-size:12.5px; color:var(--muted); margin-top:6px; }
+  .calc b { color:var(--ink); }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center; }
+  button { font:inherit; font-size:13px; padding:7px 12px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .seg button { border:0; border-radius:0; }
+  .seg button.on { background:#e7eff9; color:var(--accent); font-weight:600; }
+  #status { font-size:12.5px; color:var(--accent); min-height:18px; }
+  #warn { color:var(--warn); font-size:13px; margin:0 0 10px; }
+  .preview { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; overflow:auto; }
+  .preview svg { width:100%; height:auto; display:block; min-width:900px; }
+  .notes { margin-top:14px; font-size:13px; color:var(--muted); line-height:1.55; background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; }
+  .notes h3 { margin:2px 0 6px; font-size:14px; color:var(--ink); }
+  .notes ol { margin:0; padding-left:18px; }
+  textarea { width:100%; height:90px; font:12px ui-monospace, Menlo, monospace; margin-top:8px; display:none; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } aside { max-height:none; border-right:0; border-bottom:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Template Flow Diagram PRISMA 2020</h1>
+  <p>SLR: Dampak tutupan awan terhadap akurasi klasifikasi LULC pertanian &amp; perkebunan (ML/DL, 2016–2026). Isi angka di kiri, lalu diagram diperbarui otomatis. Kotak bertanda “…” belum diisi.</p>
+</header>
+<div class="wrap">
+  <aside id="form"></aside>
+  <main>
+    <div class="toolbar">
+      <span class="seg"><button id="lang-en">English</button><button id="lang-id">Indonesia</button></span>
+      <button id="btn-example">Isi contoh ilustrasi</button>
+      <button id="btn-clear">Kosongkan angka</button>
+      <button class="primary" id="btn-png">Salin sebagai gambar (PNG)</button>
+      <button id="btn-svg">Salin kode SVG</button>
+    </div>
+    <div id="status"></div>
+    <div id="warn"></div>
+    <div class="preview" id="preview"></div>
+    <textarea id="fallback" readonly></textarea>
+    <div class="notes">
+      <h3>Cara pakai</h3>
+      <ol>
+        <li>Isi jumlah rekaman dari tiap database sesuai hasil ekspor (catat tanggal pencarian). Total, rekaman disaring, laporan dicari, dinilai, dan diinklusi dihitung otomatis.</li>
+        <li>Label database dan alasan eksklusi bisa diubah. Kosongkan label untuk menyembunyikan baris itu. Kosongkan semua sumber “metode lain” untuk menghilangkan kolom kanan.</li>
+        <li>Angka merah berarti tidak konsisten (hasil pengurangan negatif). Periksa kembali jumlah eksklusi.</li>
+        <li>Untuk naskah: klik <b>Salin sebagai gambar</b> lalu tempel ke Word, atau <b>Salin kode SVG</b>, tempel ke file teks dan simpan berakhiran <code>.svg</code> (vektor tajam, bisa dibuka di Inkscape/PowerPoint).</li>
+        <li>Angka “contoh ilustrasi” hanya untuk melihat bentuk diagram, bukan data nyata.</li>
+      </ol>
+      <p style="margin:8px 0 0">Rujukan: Page, M. J., et al. (2021). The PRISMA 2020 statement: an updated guideline for reporting systematic reviews. <i>BMJ</i>, 372, n71.</p>
+    </div>
+  </main>
+</div>
+<script>
+// PRISMA 2020 flow diagram builder (new systematic reviews: databases + other methods)
+function prismaBuild(S, lang) {
+  const L = {
+    en: {
+      hdrDb: 'Identification of studies via databases and registers',
+      hdrOther: 'Identification of studies via other methods',
+      ph: ['Identification', 'Screening', 'Included'],
+      idFrom: 'Records identified from:', total: 'Total',
+      removed: 'Records removed before screening:', dup: 'Duplicate records', auto: 'Marked ineligible by automation tools',
+      screened: 'Records screened', excluded: 'Records excluded',
+      sought: 'Reports sought for retrieval', notRet: 'Reports not retrieved',
+      assessed: 'Reports assessed for eligibility', repExcl: 'Reports excluded:',
+      studies: 'Studies included in review', reports: 'Reports of included studies'
+    },
+    id: {
+      hdrDb: 'Identifikasi studi melalui basis data dan registri',
+      hdrOther: 'Identifikasi studi melalui metode lain',
+      ph: ['Identifikasi', 'Penyaringan', 'Diinklusi'],
+      idFrom: 'Rekaman teridentifikasi dari:', total: 'Total',
+      removed: 'Rekaman dihapus sebelum penyaringan:', dup: 'Rekaman duplikat', auto: 'Tidak layak menurut alat otomatis',
+      screened: 'Rekaman disaring', excluded: 'Rekaman dikeluarkan',
+      sought: 'Laporan dicari untuk diunduh', notRet: 'Laporan tidak diperoleh',
+      assessed: 'Laporan dinilai kelayakannya', repExcl: 'Laporan dikeluarkan:',
+      studies: 'Studi diinklusi dalam review', reports: 'Laporan dari studi yang diinklusi'
+    }
+  }[lang || 'en'];
+
+  const num = v => (v === '' || v === null || v === undefined || isNaN(+v)) ? null : +v;
+  const sum = arr => { const xs = arr.map(num).filter(x => x !== null); return xs.length ? xs.reduce((a, b) => a + b, 0) : null; };
+  const sub = (a, b) => a === null ? null : a - (b || 0);
+  const f = v => v === null ? '…' : String(v);
+  const n = v => `(n\u00A0=\u00A0${f(v)})`;
+
+  const dbs = S.dbs.filter(d => d.name.trim());
+  const oth = S.other.filter(d => d.name.trim());
+  const scrR = S.screenExcl.filter(d => d.label.trim());
+  const elR = S.eligExcl.filter(d => d.label.trim());
+  const oElR = S.oEligExcl.filter(d => d.label.trim());
+
+  const C = {};
+  C.total = sum(dbs.map(d => d.n));
+  C.removed = sum([S.dup, S.auto, S.otherRemoved]);
+  C.screened = sub(C.total, C.removed);
+  C.scrExcl = sum(scrR.map(d => d.n));
+  C.sought = sub(C.screened, C.scrExcl);
+  C.assessed = sub(C.sought, num(S.notRetrieved));
+  C.elExcl = sum(elR.map(d => d.n));
+  C.incDb = sub(C.assessed, C.elExcl);
+  C.oTotal = sum(oth.map(d => d.n));
+  C.oAssessed = sub(C.oTotal, num(S.oNotRetrieved));
+  C.oElExcl = sum(oElR.map(d => d.n));
+  C.incO = sub(C.oAssessed, C.oElExcl);
+  C.studies = (C.incDb === null && C.incO === null) ? null : (C.incDb || 0) + (C.incO || 0);
+  C.reports = num(S.reports) !== null ? num(S.reports) : C.studies;
+
+  const COL = { A: [60, 300], B: [395, 320], C: [750, 290], D: [1075, 320] };
+  const W = 1410, LH = 17, PAD = 10, GAP = 38, FS = 12.5, CW = 6.6;
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  function wrap(text, maxc) {
+    const words = text.split(' '); const out = []; let cur = '';
+    for (const w of words) { if ((cur + ' ' + w).trim().length > maxc && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }
+    if (cur) out.push(cur); return out;
+  }
+  // box spec: lines = [{t, ind, b}], align
+  function mk(col, lines, align) {
+    const [x, w] = COL[col]; const out = [];
+    for (const ln of lines) {
+      const ind = ln.ind ? 14 : 0; const maxc = Math.floor((w - 20 - ind) / CW);
+      wrap(ln.t, maxc).forEach((t, i) => out.push({ t: (ln.ind && i === 0 ? '• ' : (ln.ind ? '   ' : '')) + t, ind, b: ln.b }));
+    }
+    return { x, w, lines: out, align: align || 'left', h: out.length * LH + 2 * PAD };
+  }
+  const neg = v => v !== null && v < 0;
+
+  const A1 = mk('A', [{ t: L.idFrom, b: 1 }, ...dbs.map(d => ({ t: `${d.name} ${n(num(d.n))}`, ind: 1 })), { t: `${L.total} ${n(C.total)}`, b: 1 }]);
+  const B1 = mk('B', [{ t: L.removed, b: 1 }, { t: `${L.dup} ${n(num(S.dup))}`, ind: 1 }, { t: `${L.auto} ${n(num(S.auto))}`, ind: 1 },
+    ...(S.otherRemovedLabel.trim() ? [{ t: `${S.otherRemovedLabel} ${n(num(S.otherRemoved))}`, ind: 1 }] : [])]);
+  const C1 = mk('C', [{ t: L.idFrom, b: 1 }, ...oth.map(d => ({ t: `${d.name} ${n(num(d.n))}`, ind: 1 })), { t: `${L.total} ${n(C.oTotal)}`, b: 1 }]);
+  const A2 = mk('A', [{ t: `${L.screened} ${n(C.screened)}` }], 'center');
+  const B2 = mk('B', [{ t: `${L.excluded} ${n(C.scrExcl)}${scrR.length ? ':' : ''}`, b: 1 }, ...scrR.map(d => ({ t: `${d.label} ${n(num(d.n))}`, ind: 1 }))]);
+  const A3 = mk('A', [{ t: `${L.sought} ${n(C.sought)}` }], 'center');
+  const B3 = mk('B', [{ t: `${L.notRet} ${n(num(S.notRetrieved))}` }], 'center');
+  const C3 = mk('C', [{ t: `${L.sought} ${n(C.oTotal)}` }], 'center');
+  const D3 = mk('D', [{ t: `${L.notRet} ${n(num(S.oNotRetrieved))}` }], 'center');
+  const A4 = mk('A', [{ t: `${L.assessed} ${n(C.assessed)}` }], 'center');
+  const B4 = mk('B', [{ t: `${L.repExcl.replace(':', '')} ${n(C.elExcl)}${elR.length ? ':' : ''}`, b: 1 }, ...elR.map(d => ({ t: `${d.label} ${n(num(d.n))}`, ind: 1 }))]);
+  const C4 = mk('C', [{ t: `${L.assessed} ${n(C.oAssessed)}` }], 'center');
+  const D4 = mk('D', [{ t: `${L.repExcl.replace(':', '')} ${n(C.oElExcl)}${oElR.length ? ':' : ''}`, b: 1 }, ...oElR.map(d => ({ t: `${d.label} ${n(num(d.n))}`, ind: 1 }))]);
+  const A5 = mk('A', [{ t: `${L.studies} ${n(C.studies)}`, b: 1 }, { t: `${L.reports} ${n(C.reports)}` }], 'center');
+
+  const hasOther = oth.length > 0;
+  const rows = [[A1, B1, ...(hasOther ? [C1] : [])], [A2, B2], [A3, B3, ...(hasOther ? [C3, D3] : [])], [A4, B4, ...(hasOther ? [C4, D4] : [])], [A5]];
+  let y = 62; const rowY = [];
+  for (const [ri, r] of rows.entries()) { const h = Math.max(...r.map(b => b.h), ri === 4 ? 100 : 0); rowY.push([y, h]); r.forEach(b => { b.y = y + (h - b.h) / 2; }); y += h + GAP; }
+  const H = y - GAP + 14;
+
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${hasOther ? W : 735} ${H}" width="${hasOther ? W : 735}" height="${H}" font-family="Arial, Helvetica, sans-serif" font-size="${FS}">`;
+  s += `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>`;
+  s += `<rect width="100%" height="100%" fill="#fff"/>`;
+  // headers
+  const hdr = (x, w, t) => `<rect x="${x}" y="10" width="${w}" height="36" rx="4" fill="#FCE8A6" stroke="#B8962E"/><text x="${x + w / 2}" y="33" text-anchor="middle" font-weight="bold" font-size="13.5">${esc(t)}</text>`;
+  s += hdr(60, 655, L.hdrDb); if (hasOther) s += hdr(750, 645, L.hdrOther);
+  // phase bars
+  const bar = (y0, y1, t) => { const cy = (y0 + y1) / 2; return `<rect x="10" y="${y0}" width="34" height="${y1 - y0}" rx="4" fill="#C9DCF0" stroke="#7A9CC0"/><text x="27" y="${cy}" transform="rotate(-90 27 ${cy})" text-anchor="middle" dominant-baseline="middle" font-weight="bold" font-size="13">${esc(t)}</text>`; };
+  s += bar(rowY[0][0], rowY[0][0] + rowY[0][1], L.ph[0]);
+  s += bar(rowY[1][0], rowY[3][0] + rowY[3][1], L.ph[1]);
+  s += bar(rowY[4][0], rowY[4][0] + rowY[4][1], L.ph[2]);
+  // boxes
+  const box = b => {
+    let o = `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="#fff" stroke="#222" stroke-width="1.2"/>`;
+    b.lines.forEach((ln, i) => {
+      const ty = b.y + PAD + LH * i + 12.5;
+      const isNeg = /\(n\u00A0=\u00A0-\d/.test(ln.t);
+      const fill = isNeg ? ' fill="#C0392B"' : '';
+      if (b.align === 'center') o += `<text x="${b.x + b.w / 2}" y="${ty}" text-anchor="middle"${ln.b ? ' font-weight="bold"' : ''}${fill}>${esc(ln.t)}</text>`;
+      else o += `<text x="${b.x + 10 + ln.ind}" y="${ty}"${ln.b ? ' font-weight="bold"' : ''}${fill}>${esc(ln.t)}</text>`;
+    });
+    return o;
+  };
+  rows.flat().forEach(b => s += box(b));
+  // arrows
+  const ar = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#222" stroke-width="1.3" marker-end="url(#ah)"/>`;
+  const cx = b => b.x + b.w / 2, my = b => b.y + b.h / 2, bot = b => b.y + b.h, r = b => b.x + b.w;
+  s += ar(cx(A1), bot(A1), cx(A2), A2.y - 1); s += ar(cx(A2), bot(A2), cx(A3), A3.y - 1);
+  s += ar(cx(A3), bot(A3), cx(A4), A4.y - 1); s += ar(cx(A4), bot(A4), cx(A5), A5.y - 1);
+  [[A1, B1], [A2, B2], [A3, B3], [A4, B4]].forEach(([a, b]) => s += ar(r(a), my(a), b.x - 1, my(a)));
+  if (hasOther) {
+    s += ar(cx(C1), bot(C1), cx(C3), C3.y - 1); s += ar(cx(C3), bot(C3), cx(C4), C4.y - 1);
+    s += ar(r(C3), my(C3), D3.x - 1, my(C3)); s += ar(r(C4), my(C4), D4.x - 1, my(C4));
+    s += `<path d="M${cx(C4)},${bot(C4)} L${cx(C4)},${my(A5)} L${r(A5) + 1},${my(A5)}" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#ah)"/>`;
+  }
+  s += `</svg>`;
+  const warn = Object.entries({ screened: C.screened, sought: C.sought, assessed: C.assessed, incDb: C.incDb, oAssessed: C.oAssessed, incO: C.incO }).filter(([k, v]) => neg(v)).map(([k]) => k);
+  return { svg: s, calc: C, warn };
+}
+
+const PRISMA_BLANK_EN = () => ({
+  dbs: [{ name: 'Scopus', n: '' }, { name: 'Web of Science', n: '' }, { name: 'IEEE Xplore', n: '' }, { name: 'ScienceDirect', n: '' }, { name: '', n: '' }],
+  dup: '', auto: '', otherRemovedLabel: 'Non-English / non-article', otherRemoved: '',
+  screenExcl: [{ label: 'Not agriculture/plantation', n: '' }, { label: 'Not ML/DL-based', n: '' }, { label: 'Cloud computing context (not cloud cover)', n: '' }, { label: '', n: '' }],
+  notRetrieved: '',
+  eligExcl: [{ label: 'No quantitative accuracy metric', n: '' }, { label: 'Cloud cover not addressed', n: '' }, { label: 'Review / non-primary study', n: '' }, { label: 'Urban/forest only (no crops)', n: '' }, { label: 'Quality score < 60%', n: '' }],
+  other: [{ name: 'Google Scholar', n: '' }, { name: 'Citation searching (snowballing)', n: '' }, { name: '', n: '' }],
+  oNotRetrieved: '',
+  oEligExcl: [{ label: 'Did not meet inclusion criteria', n: '' }, { label: 'Quality score < 60%', n: '' }, { label: '', n: '' }],
+  reports: ''
+});
+const PRISMA_ID_LABELS = {
+  otherRemovedLabel: 'Bukan bahasa Inggris / bukan artikel',
+  screenExcl: ['Bukan pertanian/perkebunan', 'Tidak memakai ML/DL', 'Konteks cloud computing (bukan awan)', ''],
+  eligExcl: ['Tidak ada metrik akurasi kuantitatif', 'Tidak membahas tutupan awan', 'Review / bukan studi primer', 'Hanya urban/hutan (tanpa tanaman)', 'Skor kualitas < 60%'],
+  other: ['Google Scholar', 'Penelusuran sitasi (snowballing)', ''],
+  oEligExcl: ['Tidak memenuhi kriteria inklusi', 'Skor kualitas < 60%', '']
+};
+const PRISMA_BLANK = (lang) => {
+  const s = PRISMA_BLANK_EN();
+  if (lang === 'id') {
+    const T = PRISMA_ID_LABELS; s.otherRemovedLabel = T.otherRemovedLabel;
+    T.screenExcl.forEach((l, i) => s.screenExcl[i].label = l); T.eligExcl.forEach((l, i) => s.eligExcl[i].label = l);
+    T.other.forEach((l, i) => s.other[i].name = l); T.oEligExcl.forEach((l, i) => s.oEligExcl[i].label = l);
+  }
+  return s;
+};
+const PRISMA_EXAMPLE = (lang) => {
+  const s = PRISMA_BLANK(lang);
+  [412, 298, 156, 187].forEach((v, i) => s.dbs[i].n = v);
+  s.dup = 341; s.auto = 0; s.otherRemoved = 38;
+  [210, 145, 86].forEach((v, i) => s.screenExcl[i].n = v);
+  s.notRetrieved = 9;
+  [41, 37, 22, 18, 12].forEach((v, i) => s.eligExcl[i].n = v);
+  s.other[0].n = 45; s.other[1].n = 23; s.oNotRetrieved = 4;
+  s.oEligExcl[0].n = 38; s.oEligExcl[1].n = 11;
+  return s;
+};
+if (typeof module !== 'undefined') module.exports = { prismaBuild, PRISMA_BLANK, PRISMA_EXAMPLE };
+
+(function () {
+  const KEY = 'prisma2020-slr-cloud-v1';
+  let lang = 'en';
+  let S = PRISMA_BLANK('en');
+  try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.S) { S = o.S; lang = o.lang || 'en'; } } } catch (e) {}
+
+  const form = document.getElementById('form');
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const fmt = v => (v === null || v === undefined) ? '…' : v;
+
+  function numInput(path, val) { return `<input type="number" min="0" step="1" data-p="${path}" value="${esc(val)}" placeholder="n">`; }
+  function txtInput(path, val, ph) { return `<input type="text" data-p="${path}" value="${esc(val)}" placeholder="${ph || 'label (kosong = sembunyi)'}">`; }
+  function listRows(arr, base, key) { return arr.map((d, i) => `<div class="row">${txtInput(`${base}.${i}.${key}`, d[key])}${numInput(`${base}.${i}.n`, d.n)}</div>`).join(''); }
+
+  function renderForm() {
+    form.innerHTML = `
+      <fieldset><legend>1. Identifikasi: basis data</legend>
+        ${listRows(S.dbs, 'dbs', 'name')}
+        <div class="calc" id="c-total"></div></fieldset>
+      <fieldset><legend>Rekaman dihapus sebelum penyaringan</legend>
+        <div class="row"><label>Duplikat</label>${numInput('dup', S.dup)}</div>
+        <div class="row"><label>Tidak layak (alat otomatis)</label>${numInput('auto', S.auto)}</div>
+        <div class="row">${txtInput('otherRemovedLabel', S.otherRemovedLabel, 'alasan lain')}${numInput('otherRemoved', S.otherRemoved)}</div>
+        <div class="calc" id="c-screened"></div></fieldset>
+      <fieldset><legend>2. Penyaringan judul/abstrak: dikeluarkan</legend>
+        ${listRows(S.screenExcl, 'screenExcl', 'label')}
+        <div class="calc" id="c-sought"></div></fieldset>
+      <fieldset><legend>Teks lengkap</legend>
+        <div class="row"><label>Laporan tidak diperoleh</label>${numInput('notRetrieved', S.notRetrieved)}</div>
+        <div class="calc" id="c-assessed"></div></fieldset>
+      <fieldset><legend>3. Kelayakan: laporan dikeluarkan</legend>
+        ${listRows(S.eligExcl, 'eligExcl', 'label')}
+        <div class="calc" id="c-incdb"></div></fieldset>
+      <fieldset><legend>Metode lain (kolom kanan)</legend>
+        ${listRows(S.other, 'other', 'name')}
+        <div class="row"><label>Laporan tidak diperoleh</label>${numInput('oNotRetrieved', S.oNotRetrieved)}</div>
+        <div style="font-size:12.5px;color:#5d6675;margin:8px 0 2px">Laporan dikeluarkan:</div>
+        ${listRows(S.oEligExcl, 'oEligExcl', 'label')}
+        <div class="calc" id="c-inco"></div></fieldset>
+      <fieldset><legend>4. Diinklusi</legend>
+        <div class="row"><label>Jumlah laporan (jika ≠ jumlah studi)</label>${numInput('reports', S.reports)}</div>
+        <div class="calc" id="c-studies"></div></fieldset>`;
+  }
+
+  function setPath(p, v) { const ks = p.split('.'); let o = S; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; }
+
+  let lastSvg = '';
+  function update() {
+    const res = prismaBuild(S, lang); lastSvg = res.svg; const C = res.calc;
+    document.getElementById('preview').innerHTML = res.svg;
+    const set = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
+    set('c-total', `Total basis data: <b>${fmt(C.total)}</b>`);
+    set('c-screened', `Dihapus: <b>${fmt(C.removed)}</b> → disaring: <b>${fmt(C.screened)}</b>`);
+    set('c-sought', `Dikeluarkan: <b>${fmt(C.scrExcl)}</b> → dicari teks lengkap: <b>${fmt(C.sought)}</b>`);
+    set('c-assessed', `Dinilai kelayakannya: <b>${fmt(C.assessed)}</b>`);
+    set('c-incdb', `Dikeluarkan: <b>${fmt(C.elExcl)}</b> → lolos dari basis data: <b>${fmt(C.incDb)}</b>`);
+    set('c-inco', `Total: <b>${fmt(C.oTotal)}</b> → dinilai: <b>${fmt(C.oAssessed)}</b> → lolos: <b>${fmt(C.incO)}</b>`);
+    set('c-studies', `Studi diinklusi: <b>${fmt(C.studies)}</b>`);
+    document.getElementById('warn').textContent = res.warn.length ? '⚠ Ada hasil pengurangan negatif (ditandai merah di diagram). Periksa jumlah eksklusi.' : '';
+    document.getElementById('lang-en').classList.toggle('on', lang === 'en');
+    document.getElementById('lang-id').classList.toggle('on', lang === 'id');
+    try { localStorage.setItem(KEY, JSON.stringify({ S, lang })); } catch (e) {}
+  }
+
+  form.addEventListener('input', e => { const p = e.target.dataset.p; if (!p) return; setPath(p, e.target.value); update(); });
+
+  function switchLang(to) {
+    if (to === lang) return;
+    const A = PRISMA_BLANK(lang), B = PRISMA_BLANK(to);
+    if (S.otherRemovedLabel === A.otherRemovedLabel) S.otherRemovedLabel = B.otherRemovedLabel;
+    [['screenExcl', 'label'], ['eligExcl', 'label'], ['other', 'name'], ['oEligExcl', 'label'], ['dbs', 'name']].forEach(([k, f]) =>
+      S[k].forEach((d, i) => { if (A[k][i] && d[f] === A[k][i][f]) d[f] = B[k][i][f]; }));
+    lang = to; renderForm(); update();
+  }
+  document.getElementById('lang-en').onclick = () => switchLang('en');
+  document.getElementById('lang-id').onclick = () => switchLang('id');
+  document.getElementById('btn-example').onclick = () => { S = PRISMA_EXAMPLE(lang); renderForm(); update(); status('Contoh ilustrasi dimuat (bukan data nyata).'); };
+  document.getElementById('btn-clear').onclick = () => {
+    const clr = o => { if (Array.isArray(o)) o.forEach(clr); else if (o && typeof o === 'object') Object.keys(o).forEach(k => { if (k === 'n') o[k] = ''; else clr(o[k]); }); };
+    clr(S); ['dup', 'auto', 'otherRemoved', 'notRetrieved', 'oNotRetrieved', 'reports'].forEach(k => S[k] = '');
+    renderForm(); update(); status('Semua angka dikosongkan.');
+  };
+
+  let st; function status(t) { const el = document.getElementById('status'); el.textContent = t; clearTimeout(st); st = setTimeout(() => el.textContent = '', 5000); }
+  function fallback(text) { const ta = document.getElementById('fallback'); ta.style.display = 'block'; ta.value = text; ta.focus(); ta.select(); }
+
+  document.getElementById('btn-svg').onclick = async () => {
+    try { await navigator.clipboard.writeText(lastSvg); status('Kode SVG tersalin. Tempel ke file teks dan simpan sebagai .svg'); }
+    catch (e) { fallback(lastSvg); status('Penyalinan otomatis diblokir. Kode SVG ditampilkan di bawah diagram: tekan Ctrl/Cmd+C.'); }
+  };
+  document.getElementById('btn-png').onclick = async () => {
+    try {
+      const svgEl = new DOMParser().parseFromString(lastSvg, 'image/svg+xml').documentElement;
+      const w = +svgEl.getAttribute('width'), h = +svgEl.getAttribute('height'), scale = 3;
+      const blobPromise = new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = w * scale; c.height = h * scale;
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? resolve(b) : reject(new Error('blob')), 'image/png');
+        };
+        img.onerror = reject;
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(lastSvg);
+      });
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
+      status('Gambar PNG (resolusi 3×) tersalin. Tempel langsung ke Word/PowerPoint.');
+    } catch (e) { status('Browser ini tidak mengizinkan salin gambar. Gunakan “Salin kode SVG” atau tangkapan layar.'); }
+  };
+
+  renderForm(); update();
+})();
+</script>
+</body>
+</html>

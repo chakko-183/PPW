@@ -1,0 +1,41 @@
+Tanggal                                : 2026-12-05
+Artikel korpus                         : 63
+Artikel dengan daftar referensi        : 54
+Referensi unik                         : 1114
+Sisi sitasi                            : 1340
+Pasangan ko-sitasi referensi (>= 2)    : 169
+Relasi paper-paper                     : sitasi langsung 17, coupling 351, ko-sitasi 9
+Jurnal unik di referensi               : 541
+
+JURNAL DENGAN KO-SITASI TERTINGGI (total kekuatan = jumlah artikel korpus yang mengutip jurnal ini
+bersama jurnal lain, dijumlah ke semua mitra) — lengkap: jurnal_peringkat_kosita.csv:
+  #1   785  arXiv  (mitra terkuat: Lecture notes in computer science, 16x)
+  #2   533  IEEE Access  (mitra terkuat: arXiv, 15x)
+  #3   410  Lecture notes in computer science  (mitra terkuat: arXiv, 16x)
+  #4   391  Expert Systems with Applications  (mitra terkuat: Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT), 6x)
+  #5   385  Workshop on Abusive Language Online (ALW)  (mitra terkuat: arXiv, 15x)
+  #6   364  Procedia Computer Science  (mitra terkuat: arXiv, 12x)
+  #7   345  Conference on Empirical Methods in Natural Language Processing (EMNLP)  (mitra terkuat: arXiv, 15x)
+  #8   330  neural information processing systems  (mitra terkuat: arXiv, 10x)
+  #9   308  International World Wide Web Conference (WWW)  (mitra terkuat: arXiv, 13x)
+  #10  298  Springer eBooks  (mitra terkuat: arXiv, 8x)
+
+10 referensi paling sering dikutip korpus:
+   12x  BERT: Pre-training of Deep Bidirectiona… (2019) — Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT)
+   12x  BERT: Pre-training of Deep Bidirectiona… (2018) — arXiv
+   11x  Multi-label Hate Speech and Abusive Lan… (2019) — Workshop on Abusive Language Online (ALW)
+    9x  Automated Hate Speech Detection and the… (2017) — Proceedings of the International AAAI Conference on Web and Social Media
+    7x  IndoLEM and IndoBERT: A Benchmark Datas… (2020) — International Conference on Computational Linguistics
+    6x  Attention Is All You Need (2017) — neural information processing systems
+    5x  Deep Learning for Hate Speech Detection… (2017) — International World Wide Web Conference (WWW)
+    5x  A Survey on Hate Speech Detection using… (2017) — International Workshop on Natural Language Processing for Social Media (SocialNLP)
+    5x  A BERT-Based Transfer Learning Approach… (2019) — Studies in computational intelligence
+    5x  A Survey on Automatic Detection of Hate… (2018) — ACM Computing Surveys
+
+2 mitra ko-sitasi terkuat (lengkap: kosita_2mitra.csv):
+  [artikel] BERT: Pre-training of Deep Bidirectiona… (2019)  <->  #1 Automated Hate Speech Detection and the… (2017)  (ko-sitasi 4)
+  [artikel] BERT: Pre-training of Deep Bidirectiona… (2019)  <->  #2 IndoLEM and IndoBERT: A Benchmark Datas… (2020)  (ko-sitasi 4)
+  [artikel] BERT: Pre-training of Deep Bidirectiona… (2018)  <->  #1 Attention Is All You Need (2017)  (ko-sitasi 3)
+  [artikel] BERT: Pre-training of Deep Bidirectiona… (2018)  <->  #2 DistilBERT, a distilled version of BERT… (2019)  (ko-sitasi 3)
+  [artikel] Multi-label Hate Speech and Abusive Lan… (2019)  <->  #1 IndoLEM and IndoBERT: A Benchmark Datas… (2020)  (ko-sitasi 5)
+  [artikel] Multi-label Hate Speech and Abusive Lan… (2019)  <->  #2 BERT: Pre-training of Deep Bidirectiona… (2019)  (ko-sitasi 4)

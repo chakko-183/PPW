@@ -1,0 +1,45 @@
+PAKET SLR — Dampak Tutupan Awan pada Klasifikasi LULC Pertanian & Perkebunan (ML/DL, 2016–2026)
+=================================================================================================
+
+1_skrip_python\
+  slr_fetch.py   Skrip utama: cari di Scopus, Web of Science, ScienceDirect; hapus duplikat;
+                 lengkapi abstrak dari OpenAlex & Semantic Scholar; hasilkan file untuk Rayyan.
+  kueri.py       Kueri pencarian per database + rentang tahun. Edit file ini untuk mengubah kueri.
+  jalankan.py    (Opsional) Jalankan dari VS Code / IDLE / Jupyter. Isi key di bagian PENGATURAN.
+
+2_template_PRISMA\
+  PRISMA2020_template_EN.png/.svg   Template flow diagram PRISMA 2020 kosong (Inggris)
+  PRISMA2020_template_ID.png/.svg   Template flow diagram PRISMA 2020 kosong (Indonesia)
+  prisma2020_flow.html              Template interaktif: buka di browser, isi angka, diagram
+                                    terhitung otomatis. (Salin gambar/SVG mungkin dibatasi browser
+                                    saat dibuka sebagai file lokal; gunakan tangkapan layar bila perlu.)
+
+CARA MENJALANKAN (PowerShell)
+-----------------------------
+1. Salin isi folder 1_skrip_python ke  E:\KuliahS3\Desertasi\SLR
+2. Buka slr_fetch.py, bagian KONFIGURASI, isi key:
+     SCOPUS_API_KEY = os.environ.get("SCOPUS_API_KEY", "key_elsevier_anda")
+     WOS_API_KEY    = os.environ.get("WOS_API_KEY", "key_wos_anda")      (jika ada)
+3. Di PowerShell:
+     cd E:\KuliahS3\Desertasi\SLR
+     pip install requests
+     python slr_fetch.py --email anda@kampus.ac.id
+   Tanpa key WoS:
+     python slr_fetch.py --sources scopus sciencedirect --email anda@kampus.ac.id
+4. Hasil ada di folder hasil_slr\ :
+     hasil_rayyan.ris      -> impor ke Rayyan (rayyan.ai)
+     hasil_gabungan.csv    -> versi Excel
+     abstrak_kosong.csv    -> artikel yang abstraknya perlu disalin manual (ada link DOI)
+     log_pencarian.csv     -> jumlah hasil per database untuk flow diagram PRISMA
+     kueri_dipakai.json    -> salinan kueri yang dipakai (untuk Lampiran A)
+
+UJI KEY ELSEVIER DULU (di browser):
+  https://api.elsevier.com/content/search/scopus?query=TITLE(rice%20mapping)&apiKey=KEY_ANDA
+  - Muncul "dc:title"         -> key berfungsi
+  - Muncul AUTHORIZATION_ERROR -> key belum diberi akses data (perlu langganan/institutional token)
+
+CATATAN
+- Jangan bagikan file yang sudah berisi API key.
+- Kuota WoS gratis 50 request/hari; jika habis, jalankan lagi besok (data tersimpan di hasil_slr\cache).
+- ScienceDirect API tidak punya field judul-abstrak-kata kunci; skrip memakai judul AND isi lengkap.
+  Laporkan pendekatan ini di bagian Metode.

@@ -1,0 +1,542 @@
+﻿peringkat,jurnal,total_kekuatan_kosita,jumlah_jurnal_mitra,dikutip_oleh_korpus,mitra_terkuat,kosita_dgn_mitra_terkuat
+1,arXiv,785,430,95,Lecture notes in computer science,16
+2,IEEE Access,533,360,46,arXiv,15
+3,Lecture notes in computer science,410,262,24,arXiv,16
+4,Expert Systems with Applications,391,287,17,Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT),6
+5,Workshop on Abusive Language Online (ALW),385,227,24,arXiv,15
+6,Procedia Computer Science,364,236,25,arXiv,12
+7,Conference on Empirical Methods in Natural Language Processing (EMNLP),345,207,23,arXiv,15
+8,neural information processing systems,330,249,15,arXiv,10
+9,International World Wide Web Conference (WWW),308,213,16,arXiv,13
+10,Springer eBooks,298,237,13,arXiv,8
+11,Applied Sciences,292,209,13,arXiv,8
+12,PLoS ONE,271,202,15,arXiv,7
+13,Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT),269,171,20,arXiv,10
+14,Multimedia Tools and Applications,265,216,10,IEEE Access,6
+15,Language Resources and Evaluation Conference (LREC),243,172,16,arXiv,9
+16,Neurocomputing,242,200,9,arXiv,7
+17,Proceedings of the International AAAI Conference on Web and Social Media,215,142,15,arXiv,9
+18,International Workshop on Semantic Evaluation (SemEval),213,134,21,arXiv,9
+19,Transactions of the Association for Computational Linguistics,213,175,5,arXiv,5
+20,Natural Language Processing Journal,207,185,6,Applied Sciences,3
+21,International Conference on Machine Learning and Applications,206,183,5,arXiv,4
+22,Language Resources and Evaluation,205,180,5,arXiv,5
+23,ACM Computing Surveys,197,132,10,arXiv,8
+24,Electronics,185,144,11,arXiv,5
+25,Studies in computational intelligence,184,157,5,arXiv,4
+26,Proceedings of the conference - Association for Computational Linguistics. Meeting,179,126,22,arXiv,10
+27,Findings of the Association for Computational Linguistics: EMNLP (Findings of EMNLP),179,160,5,arXiv,4
+28,International Conference on Computational Linguistics,178,114,11,Workshop on Abusive Language Online (ALW),8
+29,International Joint Conference on Artificial Intelligence,172,159,4,arXiv,3
+30,International Conference on Learning Representations,160,150,4,arXiv,3
+31,International Journal of Advanced Computer Science and Applications,158,121,9,arXiv,5
+32,Workshop on Online Abuse and Harms (WOAH),158,140,4,arXiv,4
+33,Information Processing & Management,156,117,12,arXiv,6
+34,SSRN Electronic Journal,155,145,4,IEEE Access,2
+35,IOP Conference Series Materials Science and Engineering,153,138,3,Electronics,2
+36,Proceedings of the AAAI Conference on Artificial Intelligence,147,115,8,arXiv,5
+37,International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR),146,134,4,arXiv,3
+38,Lecture notes in networks and systems,145,120,6,Electronics,4
+39,Scientific Reports,144,136,3,arXiv,3
+40,Knowledge-Based Systems,139,109,5,arXiv,4
+41,Applied Soft Computing,139,133,2,arXiv,2
+42,RECERCAT (Consorci de Serveis Universitaris de Catalunya),139,133,2,Applied Soft Computing,2
+43,Data,138,132,3,IEEE Access,3
+44,Artificial Intelligence Review,137,128,3,arXiv,2
+45,Routledge eBooks,137,128,9,Artificial Intelligence Review,2
+46,Applied Artificial Intelligence,133,126,2,arXiv,2
+47,CEUR Workshop Proceedings,130,103,9,arXiv,6
+48,International Conference on Data Science and Its Applications (ICoDSA),130,95,8,Procedia Computer Science,5
+49,Journal Of Big Data,129,115,6,IEEE Access,6
+50,IEEE International Conference for Convergence in Technology (I2CT),127,124,2,arXiv,2
+51,International Conference on Knowledge and Systems Engineering/Proceedings,125,122,2,arXiv,2
+52,Communications in computer and information science,121,101,5,arXiv,5
+53,Oxford University Press eBooks,121,116,2,arXiv,2
+54,Elsevier eBooks,120,119,2,Expert Systems with Applications,2
+55,Big Data and Cognitive Computing,115,112,2,arXiv,2
+56,Decision Analytics Journal,115,112,2,Expert Systems with Applications,2
+57,Neural Computing and Applications,109,93,5,arXiv,3
+58,IEEE ... International Conference on Data Mining workshops,107,80,6,arXiv,4
+59,IEEE Transactions on Computational Social Systems,105,89,5,arXiv,3
+60,Online Social Networks and Media,105,86,3,arXiv,3
+61,International Joint Conference on Neural Networks (IJCNN),104,88,4,Workshop on Abusive Language Online (ALW),3
+62,ACM Conference on Hypertext and Social Media (HT),104,104,1,ACM Symposium on Applied Computing,1
+63,ACM Symposium on Applied Computing,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+64,ACM Transactions on Intelligent Systems and Technology,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+65,AI & Society,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+66,American Ethnologist,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+67,American Journal of Tropical Medicine and Hygiene,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+68,American Sociological Review,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+69,Annals of Ayurvedic Medicine,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+70,Archives of Asian Art,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+71,Best practice & research. Clinical anaesthesiology,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+72,BRILL eBooks,104,104,2,ACM Conference on Hypertext and Social Media (HT),1
+73,Bulletin of the World Health Organization,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+74,Cell,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+75,Computational Social Networks,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+76,Cureus,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+77,Current Tropical Medicine Reports,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+78,EClinicalMedicine,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+79,edoc Publication server (Humboldt University of Berlin),104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+80,Electronic Commerce Research,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+81,First Monday,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+82,Frontiers in Psychiatry,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+83,Global Political Review,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+84,HAL,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+85,High-Confidence Computing,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+86,IEEE/ACM International Conference on Advances in Social Networks Analysis and Mining (ASONAM),104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+87,IEEE/ACM Transactions on Audio Speech and Language Processing,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+88,Integrative Psychological and Behavioral Science,104,104,2,ACM Conference on Hypertext and Social Media (HT),1
+89,Inter-Asia Cultural Studies,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+90,Interdisciplinary Journal of Advanced Research and Innovation,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+91,"International Conference on I-SMAC (IoT in Social, Mobile, Analytics and Cloud) (I-SMAC)",104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+92,International Conference on Inventive Computation Technologies (ICICT),104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+93,International Journal of Communication Systems,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+94,International Journal of Criminology and Sociology,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+95,International Journal of Dharma Studies,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+96,International Journal of English Literature and Social Sciences,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+97,International Journal of Philosophy and Languages (IJPL),104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+98,International Journal of Social Science Research and Review,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+99,JMIR Public Health and Surveillance,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+100,Journal of Arab & Muslim Media Research,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+101,Journal of Conflict Resolution,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+102,Journal of Islamic Studies,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+103,Journal of King Saud University - Engineering Sciences,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+104,Journal of Marketing Analytics,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+105,Journal of Military Ethics,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+106,Journal of Refugee Studies,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+107,Journal of the Council for Research on Religion,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+108,Journal of Travel Medicine,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+109,Journal of women's history,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+110,Lexington Books,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+111,Material Religion,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+112,National Security,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+113,Nature Medicine,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+114,Nature Microbiology,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+115,npj Digital Medicine,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+116,OLAC - Open Language Archives Community,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+117,OpenGrey (Institut de l'Information Scientifique et Technique),104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+118,Physica A Statistical Mechanics and its Applications,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+119,Politics and Religion,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+120,Princeton University Press eBooks,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+121,Psychiatria Danubina,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+122,Religion,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+123,Samuel Neaman Institute,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+124,Social Scientist,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+125,The International Journal of Health Planning and Management,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+126,The Lancet Digital Health,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+127,Tijdschrift voor Economische en Sociale Geografie,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+128,Turkish Journal of Computer and Mathematics Education (TURCOMAT),104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+129,UCLA Women s Law Journal,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+130,Wiley eBooks,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+131,WIT transactions on the built environment,104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+132,Workshop on Data Management for End-to-End Machine Learning (DEEM),104,104,1,ACM Conference on Hypertext and Social Media (HT),1
+133,Arabian Journal for Science and Engineering,102,83,4,arXiv,4
+134,ACM Transactions on Asian and Low-Resource Language Information Processing,101,84,7,arXiv,4
+135,Computers in Human Behavior,97,83,4,arXiv,3
+136,Telematics and Informatics,96,89,3,arXiv,3
+137,IEEE Transactions on Knowledge and Data Engineering,95,76,5,arXiv,5
+138,Applied Intelligence,93,79,5,arXiv,3
+139,Sensors,91,83,4,arXiv,3
+140,Apress eBooks,90,86,3,arXiv,3
+141,Lecture notes on data engineering and communications technologies,90,76,4,arXiv,3
+142,IEEE International Conference on Tools with Artificial Intelligence (ICTAI),87,81,2,Applied Sciences,2
+143,International Journal of Computational Intelligence Systems,87,81,2,Applied Sciences,2
+144,Nature,87,79,3,arXiv,3
+145,International Conference on Advanced Computer Science and Information Systems,85,68,4,Workshop on Abusive Language Online (ALW),3
+146,International Workshop on Natural Language Processing for Social Media (SocialNLP),84,59,7,arXiv,5
+147,International Journal of Data Science and Analytics,81,69,3,arXiv,3
+148,International Conference on Computing Methodologies and Communication (ICCMC),80,66,4,arXiv,4
+149,IEEE Transactions on Signal Processing,79,65,3,IEEE ... International Conference on Data Mining workshops,3
+150,International Journal of Power Electronics and Drive Systems/International Journal of Electrical and Computer Engineering,75,68,5,IEEE Access,2
+151,INTELIGENCIA ARTIFICIAL,74,68,2,arXiv,2
+152,International conference Recent advances in natural language processing,73,65,4,Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT),2
+153,Journal of Machine Learning Research,73,67,3,arXiv,3
+154,Analytics,73,65,4,neural information processing systems,3
+155,Cluster Computing,73,60,3,arXiv,2
+156,"International Conference on Advanced Informatics: Concepts, Theory and Applications (ICAICTA)",72,63,3,arXiv,3
+157,Ain Shams Engineering Journal,72,63,2,Applied Sciences,2
+158,International Conference on Computer and Information Technology (ICCIT),68,65,2,arXiv,2
+159,IEEE Intelligent Systems,68,65,3,arXiv,2
+160,Jurnal RESTI (Rekayasa Sistem dan Teknologi Informasi),67,53,4,arXiv,3
+161,Natural Language Engineering,66,61,2,Applied Sciences,2
+162,Computational Intelligence and Neuroscience,65,60,6,IEEE Access,3
+163,Conference on Empirical Methods in Natural Language Processing: System Demonstrations (EMNLP),63,49,4,arXiv,3
+164,Information Fusion,63,58,2,arXiv,2
+165,Machine Learning,62,62,2,Al-I'lam,1
+166,"International Conference on Information Technology, Computer, and Electrical Engineering",62,56,3,Workshop on Abusive Language Online (ALW),2
+167,"Computers, materials & continua/Computers, materials & continua (Print)",62,58,2,arXiv,2
+168,Journal of Intelligent & Fuzzy Systems,62,58,2,arXiv,2
+169,IEEE Transactions on Affective Computing,62,55,3,Expert Systems with Applications,3
+170,IEEE Transactions on Pattern Analysis and Machine Intelligence,62,60,2,arXiv,2
+171,Conference of the European Chapter of the Association for Computational Linguistics,61,54,3,arXiv,3
+172,Advances in intelligent systems and computing,60,56,3,arXiv,2
+173,Future Generation Computer Systems,59,53,2,arXiv,2
+174,Multimedia Systems,58,51,3,arXiv,2
+175,International Conference on Contemporary Computing and Informatics (IC3I),58,54,2,arXiv,2
+176,Journal of Physics Conference Series,57,55,3,International Conference on Advanced Computer Science and Information Systems,2
+177,Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics and the International Joint Conference on Natural Language Processing (AACL-IJCNLP),57,48,3,International Conference on Computational Linguistics,3
+178,Machine Learning and Knowledge Extraction,57,55,2,Expert Systems with Applications,2
+179,Informatica,56,49,2,Applied Sciences,2
+180,Hellenic Conference on Artificial Intelligence,55,49,3,arXiv,3
+181,Information Sciences,55,51,2,arXiv,2
+182,International Conference on Applied Artificial Intelligence and Computing (ICAAIC),54,51,2,arXiv,2
+183,IEEE International Conference on Big Data (BigData),53,49,3,Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT),2
+184,International Conference on Sustainable Information Engineering and Technology (SIET),53,46,2,ACM Computing Surveys,2
+185,Cognitive Computation,52,50,2,arXiv,2
+186,SN Computer Science,52,47,2,Applied Sciences,2
+187,IEEE Conference on Artificial Intelligence (CAI),52,48,2,Applied Sciences,2
+188,Neural Computation,52,43,3,arXiv,3
+189,International journal of intelligent engineering and systems,52,49,4,arXiv,2
+190,International Journal of Information Security,52,49,2,arXiv,2
+191,Heliyon,52,49,2,Applied Sciences,2
+192,Journal of Computational and Cognitive Engineering,51,48,3,arXiv,2
+193,"International Conference on Computing, Communication, and Intelligent Systems (ICCCIS)",50,47,3,arXiv,3
+194,Findings of the Association for Computational Linguistics: ACL (Findings of ACL),49,45,3,arXiv,2
+195,Journal of Child Psychology and Psychiatry,48,45,2,Conference on Empirical Methods in Natural Language Processing (EMNLP),2
+196,International Seminar on Research of Information Technology and Intelligent Systems (ISRITI),47,44,2,Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT),2
+197,Future Internet,47,39,3,Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT),3
+198,IJCCS (Indonesian Journal of Computing and Cybernetics Systems),46,38,2,Applied Sciences,2
+199,Abstract and Applied Analysis,46,46,1,Applied Sciences,1
+200,Digital Signal Processing,46,46,1,Abstract and Applied Analysis,1
+201,Entropy,46,46,1,Abstract and Applied Analysis,1
+202,Genealogy,46,46,1,Abstract and Applied Analysis,1
+203,Global Business and Organizational Excellence,46,46,1,Abstract and Applied Analysis,1
+204,IEEE International Conference on Distributed Computing Systems Workshops (ICDCSW),46,46,1,Abstract and Applied Analysis,1
+205,"International Conference on Advances in Electrical, Computing, Communication and Sustainable Technologies (ICAECT)",46,46,1,Abstract and Applied Analysis,1
+206,"International Conference on Advances in Science, Engineering and Robotics Technology (ICASERT)",46,46,1,Abstract and Applied Analysis,1
+207,International Conference on Computer and Communication Systems (ICCCS),46,46,1,Abstract and Applied Analysis,1
+208,International Conference on Electrical and Computer Engineering (ICECE),46,46,1,Abstract and Applied Analysis,1
+209,"International Conference on Electrical, Computer and Communication Engineering",46,46,1,Abstract and Applied Analysis,1
+210,International Conference on Smart Computing and Communications (ICSCC),46,46,1,Abstract and Applied Analysis,1
+211,International Journal of Cognitive Computing in Engineering,46,46,1,Abstract and Applied Analysis,1
+212,International Journal of Urban and Regional Research,46,46,1,Abstract and Applied Analysis,1
+213,Journal of Engineering Advancements,46,46,1,Abstract and Applied Analysis,1
+214,Journal of Health Population and Nutrition,46,46,1,Abstract and Applied Analysis,1
+215,Journal of Intelligent Systems,46,46,1,Abstract and Applied Analysis,1
+216,Kidney Medicine,46,46,1,Abstract and Applied Analysis,1
+217,New Generation Computing,46,46,1,Abstract and Applied Analysis,1
+218,Physica-Verlag eBooks,46,46,1,Abstract and Applied Analysis,1
+219,Political Analysis,46,46,1,Abstract and Applied Analysis,1
+220,Remote Sensing of Environment,46,46,1,Abstract and Applied Analysis,1
+221,Research in Computing Science,46,46,1,Abstract and Applied Analysis,1
+222,The Annals of Statistics,46,46,1,Abstract and Applied Analysis,1
+223,University of Birmingham Research Portal (University of Birmingham),46,46,1,Abstract and Applied Analysis,1
+224,Journal of King Saud University - Computer and Information Sciences,45,40,2,arXiv,2
+225,International Conference on Machine Learning and Computing (ICMLC),45,44,2,arXiv,2
+226,IEEE World AI IoT Congress (AIIoT),45,41,2,arXiv,2
+227,Pakistan Journal of Engineering and Technology,44,41,2,IEEE International Conference on Big Data (BigData),2
+228,Concurrency and Computation Practice and Experience,44,39,2,Cluster Computing,2
+229,IEEE India Conference,43,40,2,arXiv,2
+230,Journal of Computational Social Science,43,42,2,Proceedings of the International AAAI Conference on Web and Social Media,2
+231,ACM Web Science Conference (WebSci),42,38,2,Applied Intelligence,2
+232,ACM/IEEE Joint Conference on Digital Libraries,41,41,1,ACM Computing Surveys,1
+233,Computación y Sistemas,41,41,1,ACM Computing Surveys,1
+234,Evolutionary Intelligence,41,41,1,ACM Computing Surveys,1
+235,Expert Systems,41,41,1,ACM Computing Surveys,1
+236,IEEE International Conference on Recent Advances and Innovations in Engineering (ICRAIE),41,41,1,ACM Computing Surveys,1
+237,"International Conference on Control, Electronics, Renewable Energy and Communications (ICCEREC)",41,41,1,ACM Computing Surveys,1
+238,International Conference on Knowledge and Smart Technology,41,41,1,ACM Computing Surveys,1
+239,JINAV Journal of Information and Visualization,41,41,1,ACM Computing Surveys,1
+240,Journal of Experimental & Theoretical Artificial Intelligence,41,41,1,ACM Computing Surveys,1
+241,Journal of Information Engineering and Educational Technology,41,41,1,ACM Computing Surveys,1
+242,Mathematical Modelling and Engineering Problems,41,41,1,ACM Computing Surveys,1
+243,North American Chapter of the Association for Computational Linguistics,41,41,1,ACM Computing Surveys,1
+244,Social informatics journal,41,41,1,ACM Computing Surveys,1
+245,International Conference on Computer Communication and Informatics (ICCCI),41,41,2,"2021 International Conference on Electronics, Communications and Information Technology (ICECIT)",1
+246,Neural Networks,40,38,2,arXiv,2
+247,Materials Today Proceedings,40,39,2,arXiv,2
+248,Social Network Analysis and Mining,40,39,2,Procedia Computer Science,2
+249,Information,38,34,4,Neurocomputing,2
+250,IEEE Asia-Pacific Conference on Computer Science and Data Engineering (CSDE),38,36,2,IEEE Access,2
+251,International Journal of Computer Applications,36,35,2,Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT),2
+252,Algorithms for intelligent systems,35,31,3,arXiv,2
+253,AIS Electronic Library (AISeL),35,35,1,Analytics,1
+254,CHI Conference Extended Abstracts on Human Factors in Computing Systems (CHI EA),35,35,1,AIS Electronic Library (AISeL),1
+255,"Congress in Computer Science, Computer Engineering, and Applied Computing (CSCE)",35,35,1,AIS Electronic Library (AISeL),1
+256,Engineering Applications of Artificial Intelligence,35,35,1,AIS Electronic Library (AISeL),1
+257,IEEE Conference on Big Data and Analytics (ICBDA),35,35,1,AIS Electronic Library (AISeL),1
+258,IEEE Winter Conference on Applications of Computer Vision,35,35,1,AIS Electronic Library (AISeL),1
+259,"International Conference on Computing, Communication, Security and Intelligent Systems (IC3SIS)",35,35,1,AIS Electronic Library (AISeL),1
+260,International Conference on Data Engineering and Communication Systems (ICDECS),35,35,1,AIS Electronic Library (AISeL),1
+261,International Journal of Bullying Prevention,35,35,1,AIS Electronic Library (AISeL),1
+262,"International Symposium on Networks, Computers and Communications (ISNCC)",35,35,1,AIS Electronic Library (AISeL),1
+263,Journal of Electronic & Information Systems,35,35,1,AIS Electronic Library (AISeL),1
+264,Mayo Clinic Proceedings Digital Health,35,35,1,AIS Electronic Library (AISeL),1
+265,Radiographics,35,35,1,AIS Electronic Library (AISeL),1
+266,University of Twente Research Information,35,35,1,AIS Electronic Library (AISeL),1
+267,JOIV International Journal on Informatics Visualization,35,34,2,IEEE Access,2
+268,Adaptive Agents and Multi-Agents Systems,35,35,1,Advances in intelligent systems and computing,1
+269,APSIPA Transactions on Signal and Information Processing,35,35,1,Adaptive Agents and Multi-Agents Systems,1
+270,Artificial Intelligence and Cloud Computing Conference (AICCC),35,35,1,Adaptive Agents and Multi-Agents Systems,1
+271,Artificial Intelligence and Machine Learning for Multi-Domain Operations Applications,35,35,1,Adaptive Agents and Multi-Agents Systems,1
+272,EasyChair preprint,35,35,1,Adaptive Agents and Multi-Agents Systems,1
+273,IEEE International Conference on Bioinformatics and Bioengineering (BIBE),35,35,1,Adaptive Agents and Multi-Agents Systems,1
+274,IEEE Software Engineering Workshop (SEW),35,35,1,Adaptive Agents and Multi-Agents Systems,1
+275,IEEE Symposium on Computational Intelligence for Human-like Intelligence (CIHLI),35,35,1,Adaptive Agents and Multi-Agents Systems,1
+276,International Conference on Advances in Artificial Intelligence (ICAAI),35,35,1,Adaptive Agents and Multi-Agents Systems,1
+277,International Conference on Inventive Research in Computing Applications (ICIRCA),35,35,1,Adaptive Agents and Multi-Agents Systems,1
+278,"International Joint Conference on Knowledge Discovery, Knowledge Engineering and Knowledge Management",35,35,1,Adaptive Agents and Multi-Agents Systems,1
+279,Vaccine,35,35,1,Adaptive Agents and Multi-Agents Systems,1
+280,Wiley Interdisciplinary Reviews Data Mining and Knowledge Discovery,35,35,1,Adaptive Agents and Multi-Agents Systems,1
+281,"Advances in information security, privacy, and ethics book series",33,33,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+282,Arrow@dit (Dublin Institute of Technology),33,33,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+283,IEEE Multimedia,33,33,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+284,IEEE Transactions on Multimedia,33,33,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+285,"International Conference on Computer, Artificial Intelligence and Control Engineering (CAICE)",33,33,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+286,International Conference on Machine Learning,33,33,2,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+287,Pattern Recognition,33,33,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+288,TechRxiv,33,33,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+289,International Journal on Advanced Science Engineering and Information Technology,32,29,2,Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT),2
+290,Indonesian Journal of Electrical Engineering and Computer Science,31,26,2,IEEE Access,2
+291,Acta Informatica,31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+292,Advances in Science Technology and Engineering Systems Journal,31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+293,Applied Acoustics,31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+294,Arabic Natural Language Processing Workshop (WANLP),31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+295,Computer Systems Science and Engineering,31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+296,Edinburgh Research Explorer (University of Edinburgh),31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+297,Energies,31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+298,EPJ Data Science,31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+299,Frontiers in Education,31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+300,IEEE/ACS International Conference on Computer Systems and Applications (AICCSA),31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+301,"International Conference on Communications, Computing, Cybersecurity, and Informatics (CCCI)",31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+302,International Journal of Data Mining & Knowledge Management Process,31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+303,Journal of the American Society for Information Science,31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+304,Research Archive of Indian Institute of Technology Hyderabad (Indian Institute of Technology Hyderabad),31,31,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+305,American Journal of Computer Science and Information Technology,31,31,1,ACM Computing Surveys,1
+306,Applied Computing and Informatics,31,31,1,ACM Computing Surveys,1
+307,"IEEE International Conference on Industry 4.0, Artificial Intelligence, and Communications Technology (IAICT)",31,31,1,ACM Computing Surveys,1
+308,Indonesian Law Journal,31,31,1,ACM Computing Surveys,1
+309,International Conference on Advanced Creative Networks and Intelligent Systems (ICACNIS),31,31,1,ACM Computing Surveys,1
+310,Journal of Artificial Intelligence Research,31,31,1,ACM Computing Surveys,1
+311,Journal of Computer-Mediated Communication,31,31,1,ACM Computing Surveys,1
+312,Jurnal Nasional Teknologi dan Sistem Informasi,31,31,1,ACM Computing Surveys,1
+313,New Media and Mass Communication,31,31,1,ACM Computing Surveys,1
+314,Scientometrics,31,31,1,ACM Computing Surveys,1
+315,YUSTISIA MERDEKA Jurnal Ilmiah Hukum,31,31,1,ACM Computing Surveys,1
+316,Australian Journal of Guidance and Counselling,30,30,1,ACM Computing Surveys,1
+317,Business Horizons,30,30,1,ACM Computing Surveys,1
+318,"Workshop on Computational Approaches to Subjectivity, Sentiment and Social Media Analysis (WASSA)",30,30,1,ACM Computing Surveys,1
+319,Workshop on Natural Language Processing and Computational Social Science (NLP+CSS),30,30,1,ACM Computing Surveys,1
+320,Alexandria Engineering Journal,30,29,2,IEEE Access,2
+321,Bioinformatics,30,28,2,arXiv,2
+322,Frontiers of Computer Science,29,29,1,Applied Artificial Intelligence,1
+323,Informatics,29,29,1,Applied Artificial Intelligence,1
+324,"International Conference on Cloud Computing, Data Science & Engineering (Confluence)",29,29,1,Applied Artificial Intelligence,1
+325,International Conference on Pattern Analysis and Intelligent Systems (PAIS),29,29,1,Applied Artificial Intelligence,1
+326,International Journal of Information Technology,29,29,1,Applied Artificial Intelligence,1
+327,IEEE Nigeria International Conference on Disruptive Technologies for Sustainable Development (NIGERCON),28,24,2,International Conference on Advanced Computer Science and Information Systems,2
+328,"International Conference on Information Technology, Information Systems and Electrical Engineering (ICITISEE)",28,24,2,IEEE Nigeria International Conference on Disruptive Technologies for Sustainable Development (NIGERCON),2
+329,ACM SIGWEB Newsletter,24,24,1,ACM Transactions on Internet Technology,1
+330,ACM Transactions on Internet Technology,24,24,1,ACM SIGWEB Newsletter,1
+331,Advances in business information systems and analytics book series,24,24,1,ACM SIGWEB Newsletter,1
+332,Algorithms,24,24,1,ACM SIGWEB Newsletter,1
+333,BIMA JOURNAL OF SCIENCE AND TECHNOLOGY (2536-6041),24,24,1,ACM SIGWEB Newsletter,1
+334,"IEEE International Conference on Computing, Power and Communication Technologies (IC2PCT)",24,24,1,ACM SIGWEB Newsletter,1
+335,IEEE International Symposium on Technology and Society (ISTAS),24,24,1,ACM SIGWEB Newsletter,1
+336,IEEE Internet Computing,24,24,1,ACM SIGWEB Newsletter,1
+337,International Conference on Applied and Engineering Mathematics (ICAEM),24,24,1,ACM SIGWEB Newsletter,1
+338,International Conference on Smart Data Intelligence (ICSMDI),24,24,1,ACM SIGWEB Newsletter,1
+339,"International Conference on Statistics, Applied Mathematics, and Computing Science (CSAMCS)",24,24,1,ACM SIGWEB Newsletter,1
+340,International Journal of Information Engineering and Electronic Business,24,24,1,ACM SIGWEB Newsletter,1
+341,Journal of Information Systems Engineering and Business Intelligence,24,24,1,ACM SIGWEB Newsletter,1
+342,Malaysian Journal of Science and Advanced Technology,24,24,1,ACM SIGWEB Newsletter,1
+343,Brain Informatics,23,23,1,Alexandria Engineering Journal,1
+344,Bulletin of Electrical Engineering and Informatics,23,23,1,Alexandria Engineering Journal,1
+345,Computational Visual Media,23,23,1,Alexandria Engineering Journal,1
+346,Decision Support Systems,23,23,1,Alexandria Engineering Journal,1
+347,Digital Communications and Networks,23,23,1,Alexandria Engineering Journal,1
+348,Energy,23,23,1,Alexandria Engineering Journal,1
+349,Frontiers in Psychology,23,23,2,Alexandria Engineering Journal,1
+350,IEEE Geoscience and Remote Sensing Letters,23,23,1,Alexandria Engineering Journal,1
+351,Ingénierie des systèmes d information,23,23,1,Alexandria Engineering Journal,1
+352,Journal of Advances in Information Technology,23,23,1,Alexandria Engineering Journal,1
+353,Journal of Ambient Intelligence and Humanized Computing,23,23,1,Alexandria Engineering Journal,1
+354,Journal of Hydrology Regional Studies,23,23,1,Alexandria Engineering Journal,1
+355,Process Safety and Environmental Protection,23,23,1,Alexandria Engineering Journal,1
+356,Signal Image and Video Processing,23,23,1,Alexandria Engineering Journal,1
+357,Egyptian Informatics Journal,23,23,1,arXiv,1
+358,IEEE Global Conference for Advancement in Technology (GCAT),23,23,1,arXiv,1
+359,IEEE International Conference on Computing (ICOCO),23,23,1,arXiv,1
+360,International Conference on Emerging Smart Computing and Informatics (ESCI),23,23,1,arXiv,1
+361,Proceedings of the Design Society DESIGN Conference,23,23,1,arXiv,1
+362,Research Square,23,23,1,arXiv,1
+363,Workshop on Biomedical Language Processing (BioNLP),23,23,1,arXiv,1
+364,Applied System Innovation,22,22,1,arXiv,1
+365,Düzce Üniversitesi Bilim ve Teknoloji Dergisi,22,22,1,Applied System Innovation,1
+366,European Child & Adolescent Psychiatry,22,22,1,Applied System Innovation,1
+367,International Conference on Computational Linguistics and Intelligent Systems (COLINS),22,22,1,Applied System Innovation,1
+368,International Conference on Data Science and Network Security (ICDSNS),22,22,1,Applied System Innovation,1
+369,International Journal of Computer Science and Mobile Computing,22,22,1,Applied System Innovation,1
+370,International Journal of Sociology and Law,22,22,2,Applied System Innovation,1
+371,JITK (Jurnal Ilmu Pengetahuan dan Teknologi Komputer),22,22,1,Applied System Innovation,1
+372,"Photonics Applications in Astronomy, Communications, Industry, and High-Energy Physics Experiments (WILGA)",22,22,1,Applied System Innovation,1
+373,PROBLEMS IN PROGRAMMING,22,22,1,Applied System Innovation,1
+374,EAI Endorsed Transactions on Pervasive Health and Technology,22,22,1,ACM Computing Surveys,1
+375,Minds and Machines,22,22,1,ACM Computing Surveys,1
+376,Societies,22,22,1,ACM Computing Surveys,1
+377,ACM SIGKDD Explorations Newsletter,21,21,1,Arabian Journal for Science and Engineering,1
+378,IEEE Transactions on Neural Networks and Learning Systems,21,21,1,ACM SIGKDD Explorations Newsletter,1
+379,International Journal of Information Management Data Insights,21,21,1,ACM SIGKDD Explorations Newsletter,1
+380,International Multi-Conference on Organization of Knowledge and Advanced Technologies (OCTA),21,21,1,ACM SIGKDD Explorations Newsletter,1
+381,Science China Technological Sciences,21,21,1,ACM SIGKDD Explorations Newsletter,1
+382,Workshop on Evaluation and Comparison of NLP Systems (Eval4NLP),21,21,1,ACM SIGKDD Explorations Newsletter,1
+383,Complex & Intelligent Systems,20,20,2,Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT),1
+384,Frontiers in Medicine,20,20,1,Analytics,1
+385,Infectious Disease Reports,20,20,1,Analytics,1
+386,Inform Jurnal Ilmiah Bidang Teknologi Informasi dan Komunikasi,20,20,1,Analytics,1
+387,International Conference on Sustainable Engineering Development and Technological Innovation (ICSEDTI),20,20,1,Analytics,1
+388,International Journal of Computing and Digital Systems,20,20,1,Analytics,1
+389,JIPI (Jurnal Ilmiah Penelitian dan Pembelajaran Informatika),20,20,3,Analytics,1
+390,Jurnal Tekno Kompak,20,20,1,Analytics,1
+391,JURTEKSI (Jurnal Teknologi dan Sistem Informasi),20,20,2,Analytics,1
+392,Library Hi Tech News,20,20,1,Analytics,1
+393,ACM Southeast Regional Conference (ACMSE),20,20,1,Applied Intelligence,1
+394,Ingenieria Solidaria,20,20,1,ACM Southeast Regional Conference (ACMSE),1
+395,ITM Web of Conferences,20,20,1,ACM Southeast Regional Conference (ACMSE),1
+396,Proceedings of the ACM on Human-Computer Interaction,20,20,1,ACM Southeast Regional Conference (ACMSE),1
+397,Revue d intelligence artificielle,20,20,1,ACM Southeast Regional Conference (ACMSE),1
+398,World Wide Web,20,20,1,ACM Southeast Regional Conference (ACMSE),1
+399,Adeleke University Journal of Science,19,19,1,ACM Computing Surveys,1
+400,Discover Internet of Things,19,19,1,ACM Computing Surveys,1
+401,Информатика Экономика Управление - Informatics Economics Management,19,19,1,ACM Computing Surveys,1
+402,International Conference on Advanced Computing Technologies and Applications (ICACTA),19,19,1,ACM Computing Surveys,1
+403,International Journal of Development Research,19,19,1,ACM Computing Surveys,1
+404,Journal of Infrastructure Policy and Development,19,19,1,ACM Computing Surveys,1
+405,New Media & Society,19,19,1,ACM Computing Surveys,1
+406,Political Communication,19,19,1,ACM Computing Surveys,1
+407,"2021 International Conference on Electronics, Communications and Information Technology (ICECIT)",18,18,1,Adolescent Health Medicine and Therapeutics,1
+408,Adolescent Health Medicine and Therapeutics,18,18,1,"2021 International Conference on Electronics, Communications and Information Technology (ICECIT)",1
+409,Frontiers in Public Health,18,18,2,"2021 International Conference on Electronics, Communications and Information Technology (ICECIT)",1
+410,"IEEE Conference on Systems, Process and Control",18,18,1,"2021 International Conference on Electronics, Communications and Information Technology (ICECIT)",1
+411,IEEE International Conference on Artificial Intelligence in Engineering and Technology (IICAIET),18,18,1,"2021 International Conference on Electronics, Communications and Information Technology (ICECIT)",1
+412,IEEE International Conference on Automatic Control and Intelligent Systems (I2CACIS),18,18,1,"2021 International Conference on Electronics, Communications and Information Technology (ICECIT)",1
+413,eScholarship (California Digital Library),17,17,1,ACM Computing Surveys,1
+414,Aggression and Violent Behavior,17,17,1,Applied Sciences,1
+415,EAI Endorsed Transactions on Industrial Networks and Intelligent Systems,17,17,1,Aggression and Violent Behavior,1
+416,International Conference on Communications and Signal Processing (ICCSP),17,17,1,Aggression and Violent Behavior,1
+417,International Conference on Distributed Computing and Electrical Circuits and Electronics (ICDCECE),17,17,1,Aggression and Violent Behavior,1
+418,International Conference on IoT Based Control Networks and Intelligent Systems (ICICNIS),17,17,1,Aggression and Violent Behavior,1
+419,International Conference on PErvasive Technologies Related to Assistive Environments (PETRA),17,17,1,Aggression and Violent Behavior,1
+420,International Conference on Smart Electronics and Communication (ICOSEC),17,17,1,Aggression and Violent Behavior,1
+421,International Journal for Research in Applied Science and Engineering Technology,17,17,1,Aggression and Violent Behavior,1
+422,Journal of Smart Internet of Things,17,17,1,Aggression and Violent Behavior,1
+423,Lecture notes in electrical engineering,17,17,1,Aggression and Violent Behavior,1
+424,Malaysian Journal of Information and Communication Technology (MyJICT),17,17,1,Aggression and Violent Behavior,1
+425,Al-I'lam,16,16,1,Annals of Mathematics and Artificial Intelligence,1
+426,Annals of Mathematics and Artificial Intelligence,16,16,1,Al-I'lam,1
+427,Applied Computational Intelligence and Soft Computing,16,16,1,Al-I'lam,1
+428,International Conference on Bangla Speech and Language Processing (ICBSLP),16,16,1,Al-I'lam,1
+429,Telkom University,16,16,1,Al-I'lam,1
+430,Advances in Artificial Intelligence and Machine Learning,16,16,1,Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT),1
+431,Globecom,16,16,1,Advances in Artificial Intelligence and Machine Learning,1
+432,Workshop on Multilingual Representation Learning (MRL),16,16,1,ACM Computing Surveys,1
+433,Workshop on Simple and Efficient Natural Language Processing (SustaiNLP),16,16,1,ACM Computing Surveys,1
+434,Behavioral Sciences,16,16,1,Applied Intelligence,1
+435,Global Pediatric Health,16,16,1,Applied Intelligence,1
+436,IEEE/CVF International Conference on Computer Vision (ICCV),16,16,1,Applied Intelligence,1
+437,IEEE International Conference on Communication Systems and Network Technologies (CSNT),16,16,1,Applied Intelligence,1
+438,Palgrave Macmillan UK eBooks,16,16,1,Applied Intelligence,1
+439,PeerJ Computer Science,16,16,1,Applied Intelligence,1
+440,IEEE International Symposium on Signal Processing and Information Technology (ISSPIT),15,15,1,arXiv,1
+441,International Conference on Agents and Artificial Intelligence (ICAART),15,15,1,arXiv,1
+442,International Conference on Innovation in Artificial Intelligence (ICIAI),15,15,1,arXiv,1
+443,International Journal of Advanced Research in Computer Science,15,15,1,arXiv,1
+444,Jurnal Penelitian Hukum De Jure,15,15,1,arXiv,1
+445,Jurnal Penelitian Pers dan Komunikasi Pembangunan,15,15,1,arXiv,1
+446,Proceeding of the Electrical Engineering Computer Science and Informatics,15,15,1,arXiv,1
+447,TELKOMNIKA (Telecommunication Computing Electronics and Control),15,15,1,arXiv,1
+448,International Journal of Performability Engineering,15,15,1,Applied Sciences,1
+449,Jurnal Teknologi dan Sistem Komputer,15,15,1,Applied Sciences,1
+450,Statistics and Public Policy,15,15,1,Applied Sciences,1
+451,Asian Conference on Innovation in Technology (ASIANCON),15,15,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+452,Crime Science,15,15,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+453,Data in Brief,15,15,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+454,Findings of the Association for Computational Linguistics: NAACL,15,15,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+455,Hugging Face,15,15,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+456,"International Conference on Innovations in Science, Engineering and Technology (ICISET)",15,15,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+457,Journal of Power and Energy Engineering,15,15,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+458,Anais do Brazilian Workshop on Social Network Analysis and Mining (BraSNAM),14,14,1,Annual Meeting of the Forum for Information Retrieval Evaluation (FIRE),1
+459,Annual Meeting of the Forum for Information Retrieval Evaluation (FIRE),14,14,1,Anais do Brazilian Workshop on Social Network Analysis and Mining (BraSNAM),1
+460,Computational Linguistics,14,14,1,Anais do Brazilian Workshop on Social Network Analysis and Mining (BraSNAM),1
+461,Publication Server of the Institute for German Language (Institute for German Language),14,14,1,Anais do Brazilian Workshop on Social Network Analysis and Mining (BraSNAM),1
+462,The Springer series on challenges in machine learning,14,14,1,Anais do Brazilian Workshop on Social Network Analysis and Mining (BraSNAM),1
+463,"International Conference on Advanced Mechatronics, Intelligent Manufacture and Industrial Automation (ICAMIMIA)",14,14,1,Cluster Computing,1
+464,Journal of Information and Communication Technology,14,14,1,Cluster Computing,1
+465,Jurnal Ilmiah Teknik Elektro Komputer dan Informatika,14,14,1,Cluster Computing,1
+466,IEEE Transactions on Emerging Topics in Computational Intelligence,14,14,1,arXiv,1
+467,International Journal of Data Warehousing and Mining,14,14,1,arXiv,1
+468,UvA-DARE (University of Amsterdam),14,14,1,arXiv,1
+469,International Conference on Digital Futures and Transformative Technologies (ICoDT2),13,13,1,Algorithms for intelligent systems,1
+470,International Conference on Industrial Engineering and Operations Management (IEOM),13,13,1,Algorithms for intelligent systems,1
+471,International Journal of Information Management,13,13,1,Algorithms for intelligent systems,1
+472,International Journal of Uncertainty Fuzziness and Knowledge-Based Systems,13,13,1,Algorithms for intelligent systems,1
+473,International Journal on Information and Communication Technology (IJoICT),13,13,1,Algorithms for intelligent systems,1
+474,AIP conference proceedings,13,13,1,ELITERATE Journal of English Linguistics and Literature Studies,1
+475,ELITERATE Journal of English Linguistics and Literature Studies,13,13,1,AIP conference proceedings,1
+476,IJIIS International Journal of Informatics and Information Systems,13,13,1,AIP conference proceedings,1
+477,International Conference on Automation and Computing (ICAC),13,13,1,AIP conference proceedings,1
+478,International Conference on Informatics and Computing (ICIC),13,13,2,AIP conference proceedings,1
+479,International Journal for Applied Information Management,13,13,1,AIP conference proceedings,1
+480,Jambura Journal of Mathematics,13,13,1,AIP conference proceedings,1
+481,Journal of Applied Data Sciences,13,13,1,AIP conference proceedings,1
+482,Jurnal Pengembangan Teknologi dan Ilmu Komputer,13,13,2,AIP conference proceedings,1
+483,Jurnal Sistem Informasi,13,13,1,AIP conference proceedings,1
+484,Pattern Recognition Letters,13,13,1,AIP conference proceedings,1
+485,The Journal of Supercomputing,13,13,1,AIP conference proceedings,1
+486,International Conference on Intelligent Computing and Control Systems (ICICCS),12,12,1,arXiv,1
+487,International Conference on Advanced Information Science and System (AISS),12,12,1,ACM Computing Surveys,1
+488,International Conference on Artificial Intelligence and Big Data Analytics (ICAIBDA),12,12,1,ACM Computing Surveys,1
+489,Communications of the ACM,11,11,1,Apress eBooks,1
+490,Conference on Computational Natural Language Learning,11,11,1,Apress eBooks,1
+491,Discourse Processes,11,11,1,Apress eBooks,1
+492,Global WordNet Conference (GWC),11,11,1,Apress eBooks,1
+493,Journal of Educational and Behavioral Statistics,11,11,1,Apress eBooks,1
+494,Progress in Artificial Intelligence,11,11,1,Apress eBooks,1
+495,Workshop on Figurative Language Processing (FigLang),11,11,1,Apress eBooks,1
+496,Complexity,11,11,1,Computational Intelligence and Neuroscience,1
+497,IEEE Engineering Management Review,11,11,1,Complexity,1
+498,International Conference on Advance Computing and Innovative Technologies in Engineering (ICACITE),11,11,1,Complexity,1
+499,International Conference on Advanced Computing and Communication Systems (ICACCS),11,11,1,Complexity,1
+500,"International Conference on Advances in Computing, Communication, Embedded and Secure Systems (ACCESS)",11,11,1,Complexity,1
+501,"International Conference on Computing, Communication and Networking Technologies (ICCCNT)",11,11,1,Complexity,1
+502,International Conference on Electronic Systems and Intelligent Computing (ICESIC),11,11,1,Complexity,1
+503,International Conference on Machine Learning and Knowledge Engineering (MLKE),11,11,1,Complexity,1
+504,Sustainability,11,11,1,Complexity,1
+505,Applied and Computational Engineering,11,11,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+506,IAES International Journal of Artificial Intelligence,11,11,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+507,International Conference on Natural Language Processing and Information Retrieval (NLPIR),11,11,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+508,Journal of Intelligent Information Systems,11,11,1,ACM Transactions on Asian and Low-Resource Language Information Processing,1
+509,"International Conference on Research Methodologies in Knowledge Management, Artificial Intelligence and Telecommunication Engineering (RMKMATE)",11,11,1,arXiv,1
+510,Psychiatry Research,11,11,3,arXiv,1
+511,Infolitika Journal of Data Science,11,11,1,Applied Sciences,1
+512,International Journal Science and Technology,11,11,1,Applied Sciences,1
+513,Journal of Information Processing,11,11,1,Applied Sciences,1
+514,Theory and Practice in Language Studies,11,11,1,Applied Sciences,1
+515,The Computer Journal,11,11,1,Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT),1
+516,Foundations and Trends® in Machine Learning,11,11,1,arXiv,1
+517,IEEE International Conference on Multimedia Information Processing and Retrieval (MIPR),11,11,1,arXiv,1
+518,Journal of the American Society for Information Science and Technology,11,11,1,arXiv,1
+519,eProceedings of Engineering,10,10,1,arXiv,1
+520,International Conference on Artificial Intelligence,10,10,1,arXiv,1
+521,Political Psychology,10,10,1,arXiv,1
+522,ACM International Conference on Information and Knowledge Management (CIKM),10,10,1,Advances in intelligent systems and computing,1
+523,International Conference on Electronics Technology (ICET),10,10,1,ACM International Conference on Information and Knowledge Management (CIKM),1
+524,International Conference on Information Management and Technology (ICIMTech),10,10,1,ACM International Conference on Information and Knowledge Management (CIKM),1
+525,International Journal of Scientific and Research Publications,10,10,1,ACM International Conference on Information and Knowledge Management (CIKM),1
+526,Conference on Intelligent Data Understanding,9,9,1,Complex & Intelligent Systems,1
+527,Human-centric Computing and Information Sciences,9,9,1,Complex & Intelligent Systems,1
+528,International Journal of Multimedia and Ubiquitous Engineering,9,9,1,Complex & Intelligent Systems,1
+529,Current Opinion in Psychology,9,9,1,Computational Intelligence and Neuroscience,1
+530,Scandinavian Journal of Psychology,9,9,1,Computational Intelligence and Neuroscience,1
+531,International Conference on Compute and Data Analysis (ICCDA),9,9,1,ACM Computing Surveys,1
+532,International Conference on Software Technologies (ICSOFT),9,9,1,ACM Computing Surveys,1
+533,Annual Meeting of the Special Interest Group on Discourse and Dialogue,8,8,1,arXiv,1
+534,IEEE Transactions on Neural Networks,8,8,1,Annual Meeting of the Special Interest Group on Discourse and Dialogue,1
+535,Workshop on Noisy User-generated Text (W-NUT),8,8,1,Annual Meeting of the Special Interest Group on Discourse and Dialogue,1
+536,"International Conference on Data Science, Artificial Intelligence, and Business Analytics (DATABIA)",7,7,1,Algorithms for intelligent systems,1
+537,SMU Data Science Review,7,7,1,Algorithms for intelligent systems,1
+538,Journal of Clinical Epidemiology,7,7,1,Alexandria Engineering Journal,1
+539,Theoretical Computer Science,7,7,1,Alexandria Engineering Journal,1
+540,International Journal of Basic and Applied Sciences,3,3,1,International Journal of Scientific Research in Science and Technology,1
+541,International Journal of Scientific Research in Science and Technology,3,3,1,International Journal of Basic and Applied Sciences,1
