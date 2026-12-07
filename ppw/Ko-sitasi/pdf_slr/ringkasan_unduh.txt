@@ -1,4 +1,0 @@
-Tanggal                         : 2026-12-05
-Laporan dicari untuk diunduh    : 63   (PRISMA: reports sought for retrieval)
-PDF berhasil diunduh            : 14
-Laporan tidak diperoleh         : 49   (PRISMA: reports not retrieved)
