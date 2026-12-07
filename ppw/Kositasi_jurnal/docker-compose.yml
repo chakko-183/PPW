@@ -1,0 +1,17 @@
+services:
+  web:
+    build: .
+    image: ko-sitasi:latest
+    container_name: ko-sitasi
+    ports:
+      - "9012:8501"
+    environment:
+      # Hanya dipakai bila menjalankan pipeline (jalankan.py), bukan dasbor.
+      # Isi lewat file .env, JANGAN ditulis langsung di sini.
+      SCOPUS_API_KEY: ${SCOPUS_API_KEY:-}
+    volumes:
+      # Data hasil SLR di-mount agar bisa diperbarui tanpa build ulang
+      - ./hasil_slr:/app/hasil_slr
+      - ./hasil_graf:/app/hasil_graf
+      - ./pdf_slr:/app/pdf_slr
+    restart: unless-stopped
