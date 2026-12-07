@@ -19,6 +19,9 @@ import streamlit as st
 
 BASE = Path(__file__).resolve().parent
 DATA = BASE / "data"
+# fallback: bila hasil_slr/ hasil_graf/ pdf_slr/ ada langsung di folder app (tanpa subfolder data/)
+if not (DATA / "hasil_slr").exists() and (BASE / "hasil_slr").exists():
+    DATA = BASE
 st.set_page_config(page_title="SLR Studio · Ko-sitasi Jurnal", page_icon="🕸️", layout="wide",
                    initial_sidebar_state="expanded")
 
