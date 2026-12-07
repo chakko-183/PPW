@@ -63,22 +63,41 @@ div[data-testid="stSidebar"] div[role="radiogroup"] label:hover {background:#162
 
 
 # ------------------------------------------------------------------ data --------
+def _stamp(p):
+    return p.stat().st_mtime if p.exists() else 0
+
+
 @st.cache_data(show_spinner=False)
-def csv(rel):
-    p = DATA / rel
+def _csv(path, stamp):
+    p = Path(path)
     return pd.read_csv(p, encoding="utf-8-sig") if p.exists() else pd.DataFrame()
 
 
+def csv(rel):
+    p = DATA / rel
+    return _csv(str(p), _stamp(p))
+
+
 @st.cache_data(show_spinner=False)
-def mentah():
-    p = DATA / "hasil_graf" / "referensi_mentah.json"
+def _mentah(path, stamp):
+    p = Path(path)
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"papers": {}, "nodes": {}}
 
 
-@st.cache_data(show_spinner=False)
+def mentah():
+    p = DATA / "hasil_graf" / "referensi_mentah.json"
+    return _mentah(str(p), _stamp(p))
+
+
 def html_gelap(name):
-    """Muat graf vis-network buatan referensi_graf.py dan paksa tema gelap."""
     p = DATA / "hasil_graf" / name
+    return _html_gelap(str(p), _stamp(p))
+
+
+@st.cache_data(show_spinner=False)
+def _html_gelap(path, stamp):
+    """Muat graf vis-network buatan referensi_graf.py dan paksa tema gelap."""
+    p = Path(path)
     if not p.exists():
         return ""
     h = p.read_text(encoding="utf-8")
@@ -103,7 +122,7 @@ def vnorm(v):
 
 
 @st.cache_data(show_spinner=False)
-def jurnal_kosita(exclude=()):
+def jurnal_kosita(exclude=(), stamp=0):
     """Ko-sitasi level jurnal dari referensi_mentah.json. exclude = nama venue yang dibuang (mis. arXiv)."""
     D = mentah()
     papers, nodes = D["papers"], D["nodes"]
@@ -176,7 +195,12 @@ with st.sidebar:
     st.caption("Data: Scopus · OpenAlex · Unpaywall")
 
 if G.empty:
-    st.error("Folder data/ kosong. Salin hasil_slr/, pdf_slr/, hasil_graf/ ke dalam data/.")
+    st.error("Data tidak ditemukan.")
+    st.markdown(f"App mencari: `{DATA / 'hasil_slr' / 'hasil_gabungan.csv'}`")
+    st.markdown("Isi folder app: " + ", ".join(f"`{x.name}`" for x in sorted(BASE.iterdir())[:30]))
+    st.info("Yang harus ada: `hasil_slr/hasil_gabungan.csv`, `hasil_graf/…`, `pdf_slr/…` — "
+            "di samping `app.py` atau di dalam `data/`. Setelah memindahkan file, hentikan server (Ctrl+C), "
+            "jalankan ulang, atau tekan **C → Clear cache** di app.")
     st.stop()
 
 # ================================================================== BERANDA ======
@@ -251,7 +275,7 @@ elif page == PAGES[2]:
     allv = sorted(JR["jurnal"].tolist())
     ex = st.multiselect("Kecualikan venue (mis. preprint)", allv, default=[],
                         help="💡 arXiv = server preprint, bukan jurnal. Coba kecualikan untuk peringkat 'jurnal sungguhan'.")
-    R, P, PART = jurnal_kosita(tuple(ex))
+    R, P, PART = jurnal_kosita(tuple(ex), _stamp(DATA / 'hasil_graf' / 'referensi_mentah.json'))
     tab = st.tabs(["Peringkat", "Jaringan jurnal", "2 mitra ko-sitasi", "Pasangan teratas"])
     with tab[0]:
         n = st.slider("Tampilkan N jurnal", 5, 40, 15)
