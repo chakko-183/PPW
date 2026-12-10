@@ -1,0 +1,8 @@
+streamlit>=1.46
+pandas>=2.0
+plotly>=5.20
+networkx>=3.0
+requests>=2.31
+matplotlib>=3.8
+beautifulsoup4>=4.12
+pyvis>=0.3.2
