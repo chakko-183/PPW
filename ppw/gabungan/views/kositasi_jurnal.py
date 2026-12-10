@@ -1,12 +1,18 @@
 # =============================================================================
-# SLR Studio — Dasbor hasil SLR (bagian dari aplikasi gabungan)
-# Topik : Klasifikasi multi-label cyberbullying, ujaran kebencian & sarkasme (IndoBERT + BiLSTM/leksikal)
-# Isi   : korpus Scopus, referensi & graf sitasi, ko-sitasi jurnal, relasi paper-paper, status PDF
-# Data  : /app/data/ (mount volume di Docker) atau fallback ../Kositasi_jurnal/ (jalan lokal)
+# SLR Studio — Dasbor Bibliometrik Berbasis Graf untuk SLR (tema gelap)
+# Tampilan utama: Topik bawaan (Cyberbullying, Ujaran Kebencian & Sarkasme)
+# Dilengkapi sesuai PPT Analisis Bibliometrik Berbasis Graf untuk SLR:
+#   - 5 Relasi: Sitasi langsung, Ko-sitasi (referensi & jurnal), Kopling bibliografis,
+#               Ko-kata kunci (+ sinonim & rata-rata tahun), Ko-penulisan
+#   - Metrik Jaringan (Degree, Weighted Degree, Betweenness, Modularity, Density)
+#   - Deteksi & Penamaan Klaster Louvain + Uji Sensitivitas Ambang (k, w, s)
+#   - Input / Unggah File Jurnal (CSV Scopus/WoS/SLR, RIS, BibTeX, JSON) + OpenAlex API
+#   - Pelaporan Naskah: Generator Paragraf Metode, 6 Keterbatasan, & Daftar Periksa 10 Butir
 # =============================================================================
 import inspect
 import json
 import re
+import sys
 from collections import Counter
 from itertools import combinations
 from pathlib import Path
@@ -18,6 +24,20 @@ import plotly.graph_objects as go
 import streamlit as st
 
 BASE = Path(__file__).resolve().parent.parent
+if str(BASE) not in sys.path:
+    sys.path.insert(0, str(BASE))
+
+from bibliometrik_engine import (  # noqa: E402
+    DEFAULT_SYNONYMS,
+    build_coauthorship_network,
+    build_graph_for_metrics,
+    build_keyword_network,
+    build_tables_from_mentah,
+    compute_network_metrics,
+    fetch_openalex_references,
+    parse_uploaded_file,
+)
+
 DATA = BASE / "data"
 if not (DATA / "hasil_slr").exists():
     if (BASE / "hasil_slr").exists():
@@ -27,7 +47,7 @@ if not (DATA / "hasil_slr").exists():
 
 FIT = {"width": "stretch"} if "width" in inspect.signature(st.dataframe).parameters \
     else {"use_container_width": True}
-ACC = ["#8b5cf6", "#22d3ee", "#f472b6", "#34d399", "#fbbf24", "#60a5fa", "#fb7185"]
+ACC = ["#8b5cf6", "#22d3ee", "#f472b6", "#34d399", "#fbbf24", "#60a5fa", "#fb7185", "#a78bfa", "#38bdf8", "#f97316"]
 
 st.markdown("""
 <style>
@@ -53,11 +73,13 @@ section[data-testid="stSidebar"] {background:#0c1222; border-right:1px solid #1d
        border:1px solid #2b3760; color:#b2bcd8; background:#0f1730}
 .finding {padding:14px 18px; border-radius:14px; border-left:4px solid #8b5cf6;
           background:rgba(139,92,246,.09); margin-bottom:10px}
+.badge-custom {display:inline-block; padding:4px 10px; border-radius:999px; font-size:.75rem; font-weight:600;
+               background:rgba(34,211,238,.14); border:1px solid rgba(34,211,238,.4); color:#67e8f9; margin-bottom:8px}
 .stDownloadButton>button, .stButton>button {border-radius:12px; border:1px solid #3d3194; font-weight:600;
           background:linear-gradient(135deg,#8b5cf6,#4f46e5); color:#fff}
 .stDownloadButton>button:hover, .stButton>button:hover {filter:brightness(1.12); border-color:#a78bfa}
 button[data-baseweb="tab"] {font-weight:600}
-div[data-testid="stSidebar"] div[role="radiogroup"] label {padding:8px 10px; border-radius:10px}
+div[data-testid="stSidebar"] div[role="radiogroup"] label {padding:7px 10px; border-radius:10px}
 div[data-testid="stSidebar"] div[role="radiogroup"] label:hover {background:#16203b}
 </style>
 """, unsafe_allow_html=True)
@@ -80,17 +102,22 @@ def csv(rel):
 
 
 @st.cache_data(show_spinner=False)
-def _mentah(path, stamp):
+def _mentah_file(path, stamp):
     p = Path(path)
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"papers": {}, "nodes": {}}
 
 
-def mentah():
+def get_mentah():
+    custom = st.session_state.get("custom_dataset")
+    if custom is not None:
+        return custom["mentah"]
     p = DATA / "hasil_graf" / "referensi_mentah.json"
-    return _mentah(str(p), _stamp(p))
+    return _mentah_file(str(p), _stamp(p))
 
 
 def html_gelap(name):
+    if st.session_state.get("custom_dataset") is not None:
+        return ""
     p = DATA / "hasil_graf" / name
     return _html_gelap(str(p), _stamp(p))
 
@@ -122,16 +149,14 @@ def vnorm(v):
     return re.sub(r"[^a-z0-9]+", " ", (v or "").lower()).strip()
 
 
-@st.cache_data(show_spinner=False)
-def jurnal_kosita(exclude=(), stamp=0):
-    """Ko-sitasi level jurnal dari referensi_mentah.json. exclude = nama venue yang dibuang (mis. arXiv)."""
-    D = mentah()
-    papers, nodes = D["papers"], D["nodes"]
+def jurnal_kosita(D, exclude=()):
+    """Ko-sitasi level jurnal dari dict mentah (bekerja pada data bawaan maupun file upload)."""
+    papers, nodes = D.get("papers", {}), D.get("nodes", {})
     ex = {vnorm(e) for e in exclude}
     disp, pair, cnt = {}, Counter(), Counter()
-    for c, p in papers.items():
+    for _, p in papers.items():
         vs = set()
-        for r in p["refs"]:
+        for r in p.get("refs", []):
             v = (nodes.get(r) or {}).get("venue") or ""
             k = vnorm(v)
             if k and k not in ex:
@@ -174,64 +199,208 @@ def doi_link(d):
     return f"https://doi.org/{d}" if isinstance(d, str) and d else None
 
 
-G = csv("hasil_slr/hasil_gabungan.csv")
-LOG = csv("hasil_slr/log_pencarian.csv")
-UL = csv("pdf_slr/log_unduh.csv")
-GAGAL = csv("pdf_slr/daftar_referensi_gagal.csv")
-NODES = csv("hasil_graf/nodes.csv")
-REL = csv("hasil_graf/relasi_paper_paper.csv")
-PP = csv("hasil_graf/hubungan_per_paper.csv")
-KP = csv("hasil_graf/kosita_pasangan.csv")
-K2 = csv("hasil_graf/kosita_2mitra.csv")
-JR = csv("hasil_graf/jurnal_peringkat_kosita.csv")
+def plot_network_plotly(G, cluster_map=None, color_mode="cluster", height=600, label_top=18):
+    """Render graf NetworkX interaktif dengan Plotly (warna klaster Louvain atau rata-rata tahun)."""
+    if G.number_of_nodes() == 0:
+        return None
+    pos = nx.spring_layout(G, seed=42, k=1.15 / max(len(G) ** 0.5, 1), weight="weight")
+    fig = go.Figure()
+    for a, b, d in G.edges(data=True):
+        w = d.get("weight", 1)
+        la = cut(G.nodes[a].get("label", a), 30)
+        lb = cut(G.nodes[b].get("label", b), 30)
+        fig.add_trace(go.Scatter(
+            x=[pos[a][0], pos[b][0], None], y=[pos[a][1], pos[b][1], None], mode="lines",
+            line=dict(width=0.6 + min(w, 12) * 0.32, color="rgba(139,150,190,.35)"),
+            hoverinfo="text", text=f"{la} ↔ {lb} (bobot {w})", showlegend=False,
+        ))
 
-PAGES = ["🏠 Beranda", "📚 Korpus", "🏆 Ko-sitasi Jurnal", "🔗 Paper–Paper", "🧬 Referensi & Sitasi",
-         "📄 PDF & Gagal", "ℹ️ Metode"]
+    wdeg = {n: G.degree(n, weight="weight") for n in G.nodes()}
+    top_nodes = {n for n, _ in sorted(wdeg.items(), key=lambda x: -x[1])[:label_top]}
+    nodes_list = list(G.nodes())
+    xs = [pos[n][0] for n in nodes_list]
+    ys = [pos[n][1] for n in nodes_list]
+    sizes = [11 + min(wdeg[n], 40) ** 0.5 * 3.0 for n in nodes_list]
+    texts = [cut(G.nodes[n].get("label", n), 24) if n in top_nodes else "" for n in nodes_list]
+
+    if color_mode == "year":
+        vals = [G.nodes[n].get("avg_year") or pd.to_numeric(G.nodes[n].get("tahun", None), errors="coerce") for n in nodes_list]
+        valid = [v for v in vals if v is not None and pd.notna(v)]
+        fill_v = sum(valid) / len(valid) if valid else 2023
+        cvals = [v if (v is not None and pd.notna(v)) else fill_v for v in vals]
+        htexts = [f"{G.nodes[n].get('label', n)}<br>bobot: {wdeg[n]} · rata tahun: {cvals[i]:.1f}"
+                  for i, n in enumerate(nodes_list)]
+        marker = dict(size=sizes, color=cvals, colorscale="Plasma", showscale=True,
+                      colorbar=dict(title="Tahun", thickness=12), line=dict(width=0.8, color="#0a0e1a"), opacity=0.95)
+    else:
+        cids = [(cluster_map or {}).get(n, 1) for n in nodes_list]
+        colors = [ACC[(c - 1) % len(ACC)] for c in cids]
+        htexts = [f"{G.nodes[n].get('label', n)}<br>klaster #{cids[i]} · weighted degree: {wdeg[n]}"
+                  for i, n in enumerate(nodes_list)]
+        marker = dict(size=sizes, color=colors, line=dict(width=0.8, color="#0a0e1a"), opacity=0.95)
+
+    fig.add_trace(go.Scatter(
+        x=xs, y=ys, mode="markers+text", text=texts, textposition="top center",
+        textfont=dict(size=9.5, color="#dfe6f5"), hovertext=htexts, hoverinfo="text",
+        marker=marker, showlegend=False,
+    ))
+    fig.update_layout(xaxis=dict(visible=False), yaxis=dict(visible=False))
+    return dark(fig, height)
+
+
+# ----------------------------------------------------------- muat dataset aktif --
+custom_ds = st.session_state.get("custom_dataset")
+IS_CUSTOM = custom_ds is not None
+
+if IS_CUSTOM:
+    G = custom_ds["G"]
+    NODES = custom_ds["NODES"]
+    REL = custom_ds["REL"]
+    PP = custom_ds["PP"]
+    KP = custom_ds["KP"]
+    K2 = custom_ds["K2"]
+    JR = custom_ds["JR"]
+    LOG = pd.DataFrame([{"database": custom_ds["format"], "jumlah_hasil": custom_ds["stats"]["total_mentah"]}])
+    UL = pd.DataFrame()
+    GAGAL = pd.DataFrame()
+else:
+    G = csv("hasil_slr/hasil_gabungan.csv")
+    LOG = csv("hasil_slr/log_pencarian.csv")
+    UL = csv("pdf_slr/log_unduh.csv")
+    GAGAL = csv("pdf_slr/daftar_referensi_gagal.csv")
+    NODES = csv("hasil_graf/nodes.csv")
+    REL = csv("hasil_graf/relasi_paper_paper.csv")
+    PP = csv("hasil_graf/hubungan_per_paper.csv")
+    KP = csv("hasil_graf/kosita_pasangan.csv")
+    K2 = csv("hasil_graf/kosita_2mitra.csv")
+    JR = csv("hasil_graf/jurnal_peringkat_kosita.csv")
+
+MENTAH = get_mentah()
+
+PAGES = [
+    "🏠 Beranda",
+    "📥 Input File Jurnal",
+    "📚 Korpus",
+    "🏆 Ko-sitasi Jurnal",
+    "🔗 Paper–Paper",
+    "🧬 Referensi & Sitasi",
+    "🏷️ Ko-kata Kunci",
+    "👥 Ko-penulisan",
+    "📐 Metrik & Klaster",
+    "📄 PDF & Gagal",
+    "ℹ️ Metode & Pelaporan",
+]
+
 with st.sidebar:
     st.markdown("### 🕸️ SLR Studio")
-    st.caption("Multi-label · Cyberbullying · Hate speech · Sarcasm")
+    if IS_CUSTOM:
+        st.markdown(f'<span class="badge-custom">📂 File: {cut(custom_ds["filename"], 24)}</span>', unsafe_allow_html=True)
+        if st.button("↩️ Kembali ke Data Bawaan", **FIT):
+            st.session_state.pop("custom_dataset", None)
+            st.rerun()
+    else:
+        st.caption("Multi-label · Cyberbullying · Hate speech · Sarcasm")
     page = st.radio("Menu", PAGES, key="slr_page", label_visibility="collapsed")
     st.divider()
-    st.caption(f"Korpus **{len(G)}** artikel · **{len(NODES) - len(G) if len(NODES) else 0}** referensi unik")
-    st.caption("Data: Scopus · OpenAlex · Unpaywall")
+    n_refs_sb = int((~NODES["di_korpus"]).sum()) if len(NODES) and "di_korpus" in NODES.columns else 0
+    st.caption(f"Korpus **{len(G)}** artikel · **{n_refs_sb:,}** referensi unik")
+    st.caption("Sumber: " + (custom_ds["format"] if IS_CUSTOM else "Scopus · OpenAlex · Unpaywall"))
 
-if G.empty:
+if G.empty and page != PAGES[1]:
     st.error("Data tidak ditemukan.")
     st.markdown(f"App mencari: `{DATA / 'hasil_slr' / 'hasil_gabungan.csv'}`")
-    st.info("Pastikan volume `hasil_slr/`, `hasil_graf/`, dan `pdf_slr/` ter-mount ke `/app/data/`.")
+    st.info("Buka menu **📥 Input File Jurnal** untuk mengunggah file CSV / RIS / BibTeX / JSON, "
+            "atau pastikan folder `hasil_slr/`, `hasil_graf/`, dan `pdf_slr/` tersedia.")
     st.stop()
+
 
 # ================================================================== BERANDA ======
 if page == PAGES[0]:
-    st.markdown("""<div class="hero"><h1>Peta Ko-sitasi Jurnal</h1>
-    <p>Systematic literature review klasifikasi <b>multi-label</b> untuk mendeteksi cyberbullying, ujaran kebencian,
-    dan sarkasme pada komentar TikTok/X dengan metode <b>hybrid</b> (IndoBERT + BiLSTM / fitur leksikal):
-    korpus, referensi, graf sitasi, dan jurnal dengan ko-sitasi tertinggi.</p></div>""", unsafe_allow_html=True)
-    n_ref = int((~NODES["di_korpus"]).sum()) if len(NODES) else 0
-    ok = int((UL["status"] == "berhasil").sum()) if len(UL) else 0
+    if IS_CUSTOM:
+        st.markdown(f"""<div class="hero"><h1>Peta Bibliometrik · {custom_ds["filename"]}</h1>
+        <p>Analisis bibliometrik berbasis graf untuk file jurnal yang diunggah ({custom_ds["format"]}):
+        statistik deskriptif, sitasi langsung, ko-sitasi, kopling bibliografis, ko-kata kunci,
+        ko-penulisan, serta metrik jaringan & klaster Louvain.</p></div>""", unsafe_allow_html=True)
+    else:
+        st.markdown("""<div class="hero"><h1>Peta Ko-sitasi Jurnal</h1>
+        <p>Systematic literature review klasifikasi <b>multi-label</b> untuk mendeteksi cyberbullying, ujaran kebencian,
+        dan sarkasme pada komentar TikTok/X dengan metode <b>hybrid</b> (IndoBERT + BiLSTM / fitur leksikal):
+        korpus, referensi, graf sitasi, ko-sitasi jurnal, ko-kata kunci, ko-penulisan, dan klaster Louvain.</p></div>""",
+                    unsafe_allow_html=True)
+
+    n_ref = int((~NODES["di_korpus"]).sum()) if len(NODES) and "di_korpus" in NODES.columns else 0
+    ok = int((UL["status"] == "berhasil").sum()) if len(UL) and "status" in UL.columns else 0
+    has_abs = (G["abstract"].fillna("").astype(str).str.strip() != "").mean() if "abstract" in G.columns and len(G) else 0.0
+
     c = st.columns(5)
-    kpi(c[0], "Artikel korpus", len(G), "Scopus 2016–2026")
+    yr_vals = pd.to_numeric(G["year"], errors="coerce").dropna().astype(int) if "year" in G.columns else pd.Series([], dtype=int)
+    yr_span = f"{yr_vals.min()}–{yr_vals.max()}" if len(yr_vals) else "—"
+    kpi(c[0], "Artikel korpus", len(G), f"{'Upload' if IS_CUSTOM else 'Scopus'} {yr_span}")
     kpi(c[1], "Referensi unik", f"{n_ref:,}", f"{int(len(REL))} relasi paper–paper")
     kpi(c[2], "Jurnal di referensi", f"{len(JR):,}", "dihitung ko-sitasinya")
-    kpi(c[3], "PDF diperoleh", f"{ok}/{len(UL)}", f"{ok / max(len(UL), 1):.0%} legal / open access")
-    kpi(c[4], "Punya abstrak", f"{G['abstract'].notna().mean():.0%}", "OpenAlex / S2")
+    if len(UL):
+        kpi(c[3], "PDF diperoleh", f"{ok}/{len(UL)}", f"{ok / max(len(UL), 1):.0%} legal / open access")
+    else:
+        n_src = int(G["journal"].fillna("").astype(str).replace("", pd.NA).dropna().nunique()) if "journal" in G.columns else 0
+        kpi(c[3], "Sumber terbit", f"{n_src:,}", "jurnal / prosiding korpus")
+    kpi(c[4], "Punya abstrak", f"{has_abs:.0%}", "Upload" if IS_CUSTOM else "OpenAlex / S2")
     st.write("")
+
     a, b = st.columns([1.05, 1])
     with a:
         ident = int(LOG[LOG["database"] != "Gabungan"]["jumlah_hasil"].sum()) if len(LOG) else len(G)
         st.markdown("#### Alur PRISMA")
-        fig = go.Figure(go.Funnel(y=["Teridentifikasi (Scopus)", "Setelah hapus duplikat", "Laporan dicari", "Laporan diperoleh (PDF)"],
-                                  x=[ident, len(G), len(UL), ok], textinfo="value+percent initial",
-                                  marker=dict(color=ACC[:4])))
+        if len(UL):
+            y_pr = ["Teridentifikasi (Scopus)", "Setelah hapus duplikat", "Laporan dicari", "Laporan diperoleh (PDF)"]
+            x_pr = [ident, len(G), len(UL), ok]
+        else:
+            n_with_ref = sum(1 for p in MENTAH.get("papers", {}).values() if p.get("refs"))
+            y_pr = ["Rekaman teridentifikasi", "Setelah hapus duplikat", "Punya abstrak", "Punya daftar referensi"]
+            x_pr = [ident, len(G), int(round(has_abs * len(G))), n_with_ref]
+        fig = go.Figure(go.Funnel(y=y_pr, x=x_pr, textinfo="value+percent initial", marker=dict(color=ACC[:4])))
         st.plotly_chart(dark(fig, 330), **FIT)
     with b:
-        st.markdown("#### Artikel per tahun")
-        yc = G["year"].dropna().astype(int).value_counts().sort_index().reset_index()
-        yc.columns = ["tahun", "artikel"]
-        st.plotly_chart(dark(px.bar(yc, x="tahun", y="artikel", text="artikel"), 330), **FIT)
+        st.markdown("#### Tren publikasi per tahun")
+        if len(yr_vals):
+            yc = yr_vals.value_counts().sort_index().reset_index()
+            yc.columns = ["tahun", "artikel"]
+            st.plotly_chart(dark(px.bar(yc, x="tahun", y="artikel", text="artikel"), 330), **FIT)
+        else:
+            st.info("Kolom tahun tidak tersedia pada dataset ini.")
+
+    # Analisis Deskriptif tambahan sesuai PPT Slide 15: Sumber terbit utama & Penulis produktif
+    st.markdown("#### Analisis deskriptif korpus (Slide 15)")
+    d1, d2 = st.columns(2)
+    with d1:
+        st.markdown("**Sumber terbit utama (jurnal / prosiding di korpus)**")
+        if "journal" in G.columns:
+            js = G["journal"].fillna("").astype(str).str.strip()
+            js = js[js != ""].value_counts().head(10).reset_index()
+            js.columns = ["jurnal", "artikel"]
+            if len(js):
+                js["label"] = js["jurnal"].map(lambda s: cut(s, 42))
+                fig_j = px.bar(js[::-1], x="artikel", y="label", orientation="h", text="artikel",
+                               hover_data={"jurnal": True, "label": False}, color="artikel",
+                               color_continuous_scale=["#312e81", "#8b5cf6", "#22d3ee"])
+                fig_j.update_layout(coloraxis_showscale=False, yaxis_title=None, xaxis_title="Jumlah artikel")
+                st.plotly_chart(dark(fig_j, 330), **FIT)
+            else:
+                st.caption("Tidak ada nama jurnal/sumber terbit yang tercatat.")
+    with d2:
+        st.markdown("**Penulis paling produktif**")
+        _, df_auth_home, _, _ = build_coauthorship_network(G)
+        if len(df_auth_home):
+            top_a = df_auth_home.head(10).copy()
+            fig_a = px.bar(top_a[::-1], x="jumlah_paper", y="penulis", orientation="h", text="jumlah_paper",
+                           color="jumlah_paper", color_continuous_scale=["#312e81", "#8b5cf6", "#f472b6"])
+            fig_a.update_layout(coloraxis_showscale=False, yaxis_title=None, xaxis_title="Jumlah artikel")
+            st.plotly_chart(dark(fig_a, 330), **FIT)
+        else:
+            st.caption("Kolom penulis tidak tersedia pada dataset ini.")
+
     st.markdown("#### Temuan utama")
     top = JR.iloc[0] if len(JR) else None
-    refs = NODES[~NODES["di_korpus"]].sort_values("dikutip_oleh_korpus", ascending=False).head(3) if len(NODES) else pd.DataFrame()
+    refs = NODES[~NODES["di_korpus"]].sort_values("dikutip_oleh_korpus", ascending=False).head(3) if len(NODES) and "di_korpus" in NODES.columns else pd.DataFrame()
     if top is not None:
         st.markdown(f'<div class="finding">🏆 Jurnal dengan ko-sitasi tertinggi: <b>{top["jurnal"]}</b> '
                     f'(kekuatan {int(top["total_kekuatan_kosita"])}, {int(top["jumlah_jurnal_mitra"])} jurnal mitra). '
@@ -240,43 +409,148 @@ if page == PAGES[0]:
     for _, r in refs.iterrows():
         st.markdown(f'<div class="finding">📌 <b>{cut(r["judul"], 90)}</b> ({r["tahun"]}) — dikutip '
                     f'<b>{int(r["dikutip_oleh_korpus"])}×</b> oleh korpus</div>', unsafe_allow_html=True)
+    if top is None and refs.empty:
+        st.info("Dataset ini belum memiliki daftar referensi. Buka menu **📥 Input File Jurnal** untuk mengambil referensi otomatis via OpenAlex berdasarkan DOI.")
+
+
+# ========================================================= INPUT FILE JURNAL =====
+elif page == PAGES[1]:
+    st.markdown("## 📥 Input / Unggah File Jurnal")
+    st.caption("Unggah dataset jurnal Anda sendiri untuk dianalisis dengan 5 relasi bibliometrik & metrik jaringan. "
+               "Tampilan bawaan (topik Cyberbullying, Ujaran Kebencian & Sarkasme) tetap tersimpan dan bisa dikembalikan kapan saja.")
+
+    with st.expander("ℹ️ Format file yang didukung (sesuai PPT Tahap 2–6)", expanded=False):
+        st.markdown("""
+- **CSV (`.csv`)** — Ekspor langsung dari **Scopus** (*Title, Authors, Year, Source title, DOI, Abstract, Author Keywords, Index Keywords, References*), Web of Science, OpenAlex, atau format `hasil_gabungan.csv`.
+  - Jika CSV memiliki kolom **`References`** (seperti ekspor Scopus CSV + references), graf sitasi, ko-sitasi, dan kopling langsung terbentuk otomatis!
+- **RIS (`.ris`)** — Ekspor standar dari Scopus, WoS, Mendeley, Zotero, atau Rayyan.
+- **BibTeX (`.bib`)** — Ekspor referensi `.bib`.
+- **JSON (`.json`)** — Format `referensi_mentah.json` (`papers` + `nodes`).
+- Duplikat otomatis dihapus berdasarkan **DOI** lalu **judul yang dinormalisasi** (Slide 12).
+""")
+
+    up = st.file_uploader("Pilih file jurnal (CSV, RIS, BibTeX, atau JSON)", type=["csv", "ris", "bib", "json"])
+    if up is not None:
+        if st.button("🚀 Muat & Analisis File Ini", type="primary"):
+            df_u, mentah_u, stats_u, fmt_u = parse_uploaded_file(up.name, up.getvalue())
+            if df_u.empty:
+                st.error("File tidak mengandung baris artikel yang valid (pastikan kolom judul/title tersedia).")
+            else:
+                nodes_u, rel_u, pp_u, kp_u, k2_u, jr_u = build_tables_from_mentah(mentah_u)
+                st.session_state["custom_dataset"] = {
+                    "filename": up.name, "format": fmt_u, "stats": stats_u,
+                    "G": df_u, "mentah": mentah_u,
+                    "NODES": nodes_u, "REL": rel_u, "PP": pp_u, "KP": kp_u, "K2": k2_u, "JR": jr_u,
+                }
+                st.success(f"Berhasil memuat **{up.name}** ({fmt_u}): {stats_u['total_mentah']} rekaman → "
+                           f"{stats_u['duplikat_dihapus']} duplikat dihapus → **{stats_u['total_unik']} artikel unik**.")
+                st.rerun()
+
+    st.divider()
+    if IS_CUSTOM:
+        ds = st.session_state["custom_dataset"]
+        st.markdown(f"#### 📂 Dataset aktif: `{ds['filename']}` ({ds['format']})")
+        c = st.columns(4)
+        kpi(c[0], "Rekaman mentah", ds["stats"]["total_mentah"])
+        kpi(c[1], "Duplikat dihapus", ds["stats"]["duplikat_dihapus"], "DOI + judul normal")
+        kpi(c[2], "Artikel unik", ds["stats"]["total_unik"])
+        n_with_ref = sum(1 for p in ds["mentah"].get("papers", {}).values() if p.get("refs"))
+        kpi(c[3], "Punya referensi", f"{n_with_ref}/{len(ds['G'])}", "untuk graf sitasi")
+        st.write("")
+
+        # Opsi ambil referensi via OpenAlex jika belum ada atau ingin melengkapi
+        has_dois = int((ds["G"]["doi"].fillna("").astype(str).str.strip() != "").sum()) if "doi" in ds["G"].columns else 0
+        if has_dois > 0:
+            st.markdown("#### 🌐 Ekstraksi Referensi Otomatis (OpenAlex API — Slide 13)")
+            st.caption(f"Terdeteksi **{has_dois}** artikel memiliki DOI. Jika file CSV/RIS belum memuat daftar referensi, "
+                       "klik tombol di bawah untuk mengambil daftar referensi & venue secara otomatis dari OpenAlex (gratis).")
+            c1, c2 = st.columns([2, 1])
+            maks_oa = c1.slider("Maksimal artikel diambil referensinya", 5, min(max(len(ds["G"]), 5), 100), min(len(ds["G"]), 40))
+            if c2.button("🔎 Ambil Referensi OpenAlex", **FIT):
+                bar = st.progress(0.0, text="Menghubungi OpenAlex API…")
+                new_mentah = fetch_openalex_references(
+                    ds["G"],
+                    progress_cb=lambda f, msg: bar.progress(min(max(f, 0.0), 1.0), text=msg),
+                    max_papers=int(maks_oa),
+                )
+                bar.empty()
+                nodes_u, rel_u, pp_u, kp_u, k2_u, jr_u = build_tables_from_mentah(new_mentah)
+                ds.update({"mentah": new_mentah, "NODES": nodes_u, "REL": rel_u, "PP": pp_u, "KP": kp_u, "K2": k2_u, "JR": jr_u})
+                st.session_state["custom_dataset"] = ds
+                st.success(f"Selesai! Diperoleh **{int((~nodes_u['di_korpus']).sum())}** referensi unik dan **{len(jr_u)}** jurnal.")
+                st.rerun()
+
+        st.markdown("#### Pratinjau data terunggah")
+        cols_show = [x for x in ["year", "title", "journal", "authors", "doi", "keywords"] if x in ds["G"].columns]
+        st.dataframe(ds["G"][cols_show].head(25), hide_index=True, **FIT)
+
+        b1, b2, b3 = st.columns(3)
+        b1.download_button("⬇️ Unduh Korpus Bersih (CSV)", ds["G"].to_csv(index=False).encode("utf-8-sig"),
+                           "korpus_bersih.csv", "text/csv", **FIT)
+        b2.download_button("⬇️ Unduh Referensi (JSON)", json.dumps(ds["mentah"], ensure_ascii=False, indent=2).encode("utf-8"),
+                           "referensi_mentah.json", "application/json", **FIT)
+        if b3.button("↩️ Kembali ke Data Bawaan (Topik Saya)", **FIT):
+            st.session_state.pop("custom_dataset", None)
+            st.rerun()
+    else:
+        st.info("Saat ini aplikasi menampilkan **Dataset Bawaan (63 artikel — Topik Cyberbullying, Ujaran Kebencian & Sarkasme)**. "
+                "Unggah file CSV/RIS/BibTeX/JSON di atas jika ingin menganalisis kumpulan jurnal lain.")
+
 
 # =================================================================== KORPUS ======
-elif page == PAGES[1]:
+elif page == PAGES[2]:
     st.markdown("## 📚 Korpus artikel")
     c = st.columns([2, 1, 1])
     q = c[0].text_input("🔍 Cari judul / abstrak")
-    yr = c[1].slider("Tahun", int(G.year.min()), int(G.year.max()), (int(G.year.min()), int(G.year.max())))
-    jr = c[2].multiselect("Jurnal", sorted(G["journal"].dropna().unique()))
-    v = G[(G.year >= yr[0]) & (G.year <= yr[1])]
+    yr_s = pd.to_numeric(G["year"], errors="coerce").dropna().astype(int) if "year" in G.columns else pd.Series([], dtype=int)
+    v = G.copy()
+    if len(yr_s) and yr_s.min() < yr_s.max():
+        yr = c[1].slider("Tahun", int(yr_s.min()), int(yr_s.max()), (int(yr_s.min()), int(yr_s.max())))
+        v_yr = pd.to_numeric(v["year"], errors="coerce")
+        v = v[v_yr.isna() | ((v_yr >= yr[0]) & (v_yr <= yr[1]))]
+    else:
+        c[1].caption("Rentang tahun tunggal / kosong")
+    jr_opts = sorted(G["journal"].fillna("").astype(str).replace("", pd.NA).dropna().unique()) if "journal" in G.columns else []
+    jr = c[2].multiselect("Jurnal", jr_opts)
     if q:
-        v = v[v["title"].fillna("").str.contains(q, case=False) | v["abstract"].fillna("").str.contains(q, case=False)]
+        v = v[v["title"].fillna("").astype(str).str.contains(q, case=False) |
+              v["abstract"].fillna("").astype(str).str.contains(q, case=False)]
     if jr:
         v = v[v["journal"].isin(jr)]
     st.caption(f"{len(v)} dari {len(G)} artikel")
-    t = v.assign(DOI=v["doi"].map(doi_link))[["year", "title", "journal", "authors", "DOI"]]
+    t = v.assign(DOI=v["doi"].map(doi_link))[[col for col in ["year", "title", "journal", "authors", "DOI"] if col in v.columns or col == "DOI"]]
     st.dataframe(t, hide_index=True, column_config={"DOI": st.column_config.LinkColumn("DOI", display_text=r"https://doi\.org/(.*)")}, **FIT)
     st.download_button("⬇️ CSV (terfilter)", v.to_csv(index=False).encode("utf-8-sig"), "korpus.csv", "text/csv")
     if len(v):
         st.markdown("#### Baca abstrak")
         pick = st.selectbox("Artikel", v["title"].tolist())
         r = v[v["title"] == pick].iloc[0]
-        st.markdown(f'<div class="card"><b>{r["title"]}</b><br><span style="color:#8c98bd">{r["authors"]} · {r["journal"]} · {int(r["year"])}</span>'
-                    f'<br><br>{r["abstract"] if isinstance(r["abstract"], str) else "<i>Abstrak tidak tersedia.</i>"}</div>',
-                    unsafe_allow_html=True)
+        yr_txt = int(r["year"]) if pd.notna(pd.to_numeric(r.get("year"), errors="coerce")) else "—"
+        abs_txt = r["abstract"] if isinstance(r.get("abstract"), str) and r["abstract"].strip() else "<i>Abstrak tidak tersedia.</i>"
+        st.markdown(f'<div class="card"><b>{r["title"]}</b><br><span style="color:#8c98bd">{r.get("authors", "")} · {r.get("journal", "")} · {yr_txt}</span>'
+                    f'<br><br>{abs_txt}</div>', unsafe_allow_html=True)
+
 
 # ============================================================= KO-SITASI JURNAL ==
-elif page == PAGES[2]:
+elif page == PAGES[3]:
     st.markdown("## 🏆 Ko-sitasi jurnal")
     st.caption("Dua jurnal **ko-sitasi** bila dikutip bersama oleh artikel korpus yang sama. "
                "Kekuatan jurnal = jumlah artikel korpus yang mengutipnya bersama jurnal lain, dijumlah ke semua mitra.")
+    if JR.empty:
+        st.warning("Belum ada data ko-sitasi jurnal. Jika Anda mengunggah file tanpa kolom `References`, "
+                   "buka **📥 Input File Jurnal** lalu klik **🔎 Ambil Referensi OpenAlex**.")
+        st.stop()
     allv = sorted(JR["jurnal"].tolist())
     ex = st.multiselect("Kecualikan venue (mis. preprint)", allv, default=[],
                         help="💡 arXiv = server preprint, bukan jurnal. Coba kecualikan untuk peringkat 'jurnal sungguhan'.")
-    R, P, PART = jurnal_kosita(tuple(ex), _stamp(DATA / 'hasil_graf' / 'referensi_mentah.json'))
+    R, P, PART = jurnal_kosita(MENTAH, tuple(ex))
+    if R.empty:
+        st.info("Tidak ada pasangan ko-sitasi jurnal tersisa setelah pengecualian.")
+        st.stop()
     tab = st.tabs(["Peringkat", "Jaringan jurnal", "2 mitra ko-sitasi", "Pasangan teratas"])
     with tab[0]:
-        n = st.slider("Tampilkan N jurnal", 5, 40, 15)
+        max_n = max(min(len(R), 40), 1)
+        n = max_n if max_n <= 5 else st.slider("Tampilkan N jurnal", 5, max_n, min(15, max_n))
         v = R.head(n).copy()
         v["label"] = v["jurnal"].map(lambda s: cut(s, 46))
         fig = px.bar(v[::-1], x="kekuatan", y="label", orientation="h", color="kekuatan",
@@ -289,8 +563,10 @@ elif page == PAGES[2]:
         st.download_button("⬇️ CSV peringkat", R.to_csv(index=False).encode("utf-8-sig"), "peringkat_kosita_jurnal.csv", "text/csv")
     with tab[1]:
         c = st.columns(2)
-        topn = c[0].slider("Jumlah jurnal pada graf", 10, 60, 30)
-        minw = c[1].slider("Ko-sitasi minimal (garis)", 1, 10, 3)
+        max_top = max(min(len(R), 60), 2)
+        topn = max_top if max_top <= 10 else c[0].slider("Jumlah jurnal pada graf", 10, max_top, min(30, max_top))
+        max_w = max(int(P["kosita"].max()), 2) if len(P) else 2
+        minw = c[1].slider("Ko-sitasi minimal (garis)", 1, min(max_w, 15), min(3, max_w))
         sel = R.head(topn)["jurnal"].tolist()
         S = set(sel)
         g = nx.Graph()
@@ -331,12 +607,17 @@ elif page == PAGES[2]:
         else:
             st.info("Jurnal ini tidak punya mitra ko-sitasi.")
     with tab[3]:
-        mp = st.slider("Ko-sitasi minimal", 1, 20, 5)
+        max_mp = max(int(P["kosita"].max()), 2) if len(P) else 2
+        mp = st.slider("Ko-sitasi minimal", 1, min(max_mp, 20), min(5, max_mp))
         st.dataframe(P[P["kosita"] >= mp].rename(columns={"A": "jurnal_A", "B": "jurnal_B"}).head(500), hide_index=True, **FIT)
 
+
 # ================================================================ PAPER–PAPER ====
-elif page == PAGES[3]:
-    st.markdown("## 🔗 Hubungan paper–paper")
+elif page == PAGES[4]:
+    st.markdown("## 🔗 Hubungan paper–paper (Sitasi Langsung & Kopling Bibliografis)")
+    if REL.empty and PP.empty:
+        st.warning("Belum ada data relasi paper–paper. Ambil referensi via OpenAlex di menu **📥 Input File Jurnal**.")
+        st.stop()
     tabs = st.tabs(["Graf", "Tabel relasi", "Detail paper"])
     with tabs[0]:
         c = st.columns(3)
@@ -347,69 +628,308 @@ elif page == PAGES[3]:
         h = html_gelap("graf_paper_paper.html")
         if h:
             show_html(h, 720)
-        st.caption("Seret, zoom, arahkan kursor. **Coupling** = dua paper memakai referensi yang sama; "
+        else:
+            G_pp = build_graph_for_metrics("Kopling Bibliografis (Paper–Paper)", MENTAH, G, s_min=1)
+            _, _, cl_pp = compute_network_metrics(G_pp)
+            fig_pp = plot_network_plotly(G_pp, cl_pp, "cluster", height=620)
+            if fig_pp:
+                st.plotly_chart(fig_pp, **FIT)
+            else:
+                st.info("Tidak ada relasi paper–paper yang terbentuk pada dataset ini.")
+        st.caption("Seret, zoom, arahkan kursor. **Coupling** = dua paper memakai referensi yang sama (tema riset terkini); "
                    "**ko-sitasi** = dua paper dikutip bersama oleh paper lain.")
     with tabs[1]:
-        jenis = st.multiselect("Jenis relasi", REL["jenis_relasi"].unique().tolist(), REL["jenis_relasi"].unique().tolist())
-        mb = st.slider("Bobot minimal", 1, int(REL["bobot"].max()), 1)
-        st.dataframe(REL[REL["jenis_relasi"].isin(jenis) & (REL["bobot"] >= mb)][["jenis_relasi", "bobot", "judul_1", "judul_2"]],
-                     hide_index=True, **FIT)
+        if len(REL):
+            jenis = st.multiselect("Jenis relasi", REL["jenis_relasi"].unique().tolist(), REL["jenis_relasi"].unique().tolist())
+            max_b = max(int(REL["bobot"].max()), 2)
+            mb = st.slider("Bobot minimal (s)", 1, max_b, 1)
+            st.dataframe(REL[REL["jenis_relasi"].isin(jenis) & (REL["bobot"] >= mb)][["jenis_relasi", "bobot", "judul_1", "judul_2"]],
+                         hide_index=True, **FIT)
+        else:
+            st.info("Tidak ada baris relasi paper–paper.")
     with tabs[2]:
-        title = st.selectbox("Pilih paper", PP.sort_values("jumlah_paper_terkait_(coupling)", ascending=False)["judul"].tolist())
-        row = PP[PP["judul"] == title].iloc[0]
-        c = st.columns(4)
-        kpi(c[0], "Tahun", int(row["tahun"]))
-        kpi(c[1], "Referensi", int(row["jumlah_referensi"]))
-        kpi(c[2], "Paper terkait", int(row["jumlah_paper_terkait_(coupling)"]), "coupling")
-        kpi(c[3], "Dikutip korpus", int(row["dikutip_paper_korpus_lain"]))
-        key = row["paper"]
-        rel = REL[(REL["paper_1"] == key) | (REL["paper_2"] == key)].copy()
-        rel["paper_terkait"] = rel.apply(lambda r: r["judul_2"] if r["paper_1"] == key else r["judul_1"], axis=1)
-        st.markdown("##### Paper terkait terkuat")
-        st.dataframe(rel.sort_values("bobot", ascending=False)[["jenis_relasi", "bobot", "paper_terkait"]].head(15), hide_index=True, **FIT)
-        D = mentah()
-        refs = (D["papers"].get(key) or {}).get("refs", [])
-        rr = pd.DataFrame([{"judul": (D["nodes"].get(r) or {}).get("title", r), "tahun": (D["nodes"].get(r) or {}).get("year", ""),
-                            "jurnal": (D["nodes"].get(r) or {}).get("venue", "")} for r in refs])
-        st.markdown(f"##### Daftar referensi ({len(rr)})")
-        st.dataframe(rr, hide_index=True, **FIT)
+        if len(PP):
+            title = st.selectbox("Pilih paper", PP.sort_values("jumlah_paper_terkait_(coupling)", ascending=False)["judul"].tolist())
+            row = PP[PP["judul"] == title].iloc[0]
+            c = st.columns(4)
+            kpi(c[0], "Tahun", int(row["tahun"]) if row["tahun"] else "—")
+            kpi(c[1], "Referensi", int(row["jumlah_referensi"]))
+            kpi(c[2], "Paper terkait", int(row["jumlah_paper_terkait_(coupling)"]), "coupling")
+            kpi(c[3], "Dikutip korpus", int(row["dikutip_paper_korpus_lain"]))
+            key = row["paper"]
+            rel = REL[(REL["paper_1"] == key) | (REL["paper_2"] == key)].copy() if len(REL) else pd.DataFrame()
+            if len(rel):
+                rel["paper_terkait"] = rel.apply(lambda r: r["judul_2"] if r["paper_1"] == key else r["judul_1"], axis=1)
+                st.markdown("##### Paper terkait terkuat")
+                st.dataframe(rel.sort_values("bobot", ascending=False)[["jenis_relasi", "bobot", "paper_terkait"]].head(15), hide_index=True, **FIT)
+            refs = (MENTAH.get("papers", {}).get(key) or {}).get("refs", [])
+            rr = pd.DataFrame([{"judul": (MENTAH.get("nodes", {}).get(r) or {}).get("title", r),
+                                "tahun": (MENTAH.get("nodes", {}).get(r) or {}).get("year", ""),
+                                "jurnal": (MENTAH.get("nodes", {}).get(r) or {}).get("venue", "")} for r in refs])
+            st.markdown(f"##### Daftar referensi ({len(rr)})")
+            st.dataframe(rr, hide_index=True, **FIT)
+
 
 # ========================================================= REFERENSI & SITASI ====
-elif page == PAGES[4]:
+elif page == PAGES[5]:
     st.markdown("## 🧬 Referensi & sitasi")
-    refs = NODES[~NODES["di_korpus"]].copy()
+    refs = NODES[~NODES["di_korpus"]].copy() if len(NODES) and "di_korpus" in NODES.columns else pd.DataFrame()
+    if refs.empty:
+        st.warning("Belum ada data referensi. Ambil referensi via OpenAlex di menu **📥 Input File Jurnal**.")
+        st.stop()
     tabs = st.tabs(["Paling sering dikutip", "Graf sitasi", "Graf ko-sitasi referensi", "Pasangan ko-sitasi"])
     with tabs[0]:
-        n = st.slider("Top N", 5, 30, 15)
+        max_n = max(min(len(refs), 30), 2)
+        n = max_n if max_n <= 5 else st.slider("Top N", 5, max_n, min(15, max_n))
         v = refs.sort_values("dikutip_oleh_korpus", ascending=False).head(n).copy()
         v["label"] = v["judul"].map(lambda s: cut(s, 52)) + " (" + v["tahun"].astype(str) + ")"
         fig = px.bar(v[::-1], x="dikutip_oleh_korpus", y="label", orientation="h", color="dikutip_oleh_korpus",
                      color_continuous_scale=["#312e81", "#8b5cf6", "#f472b6"], hover_data={"jurnal": True, "label": False})
         fig.update_layout(coloraxis_showscale=False, yaxis_title=None, xaxis_title="Dikutip oleh N artikel korpus")
         st.plotly_chart(dark(fig, 110 + 30 * n), **FIT)
-        yy = refs[refs["dikutip_oleh_korpus"] >= 1]["tahun"].dropna()
-        yy = pd.to_numeric(yy, errors="coerce").dropna().astype(int)
+        yy = pd.to_numeric(refs[refs["dikutip_oleh_korpus"] >= 1]["tahun"], errors="coerce").dropna().astype(int)
         yc = yy[yy >= 2000].value_counts().sort_index().reset_index()
         yc.columns = ["tahun", "referensi"]
-        st.plotly_chart(dark(px.area(yc, x="tahun", y="referensi", title="Distribusi tahun terbit referensi (≥2000)"), 300), **FIT)
+        if len(yc):
+            st.plotly_chart(dark(px.area(yc, x="tahun", y="referensi", title="Distribusi tahun terbit referensi (≥2000)"), 300), **FIT)
     with tabs[1]:
         h = html_gelap("graf_sitasi.html")
         st.caption("🔴 artikel korpus · 🔵 referensi · ukuran = berapa kali dikutip korpus")
         if h:
             show_html(h, 720)
+        else:
+            st.info("Graf HTML statis tersedia untuk dataset bawaan. Untuk dataset unggahan, lihat jaringan ko-sitasi interaktif di tab **Graf ko-sitasi referensi** atau menu **📐 Metrik & Klaster**.")
     with tabs[2]:
         h = html_gelap("graf_kosita.html")
-        st.caption("Warna = komunitas · garis tebal = sering dikutip bersama")
+        st.caption("Warna = komunitas Louvain · garis tebal = sering dikutip bersama")
         if h:
             show_html(h, 720)
+        else:
+            G_co = build_graph_for_metrics("Ko-sitasi Referensi", MENTAH, G, k_min=2, w_min=2)
+            _, _, cl_co = compute_network_metrics(G_co)
+            fig_co = plot_network_plotly(G_co, cl_co, "cluster", height=620)
+            if fig_co:
+                st.plotly_chart(fig_co, **FIT)
+            else:
+                st.info("Belum ada pasangan referensi yang dikutip bersama ≥ 2 kali.")
     with tabs[3]:
-        st.dataframe(KP[["jumlah_kosita", "judul_A", "judul_B", "dikutip_bersama_oleh"]].head(300), hide_index=True, **FIT)
-        st.markdown("##### 2 mitra ko-sitasi terkuat per target")
-        st.dataframe(K2, hide_index=True, **FIT)
+        if len(KP):
+            st.dataframe(KP[["jumlah_kosita", "judul_A", "judul_B", "dikutip_bersama_oleh"]].head(300), hide_index=True, **FIT)
+        if len(K2):
+            st.markdown("##### 2 mitra ko-sitasi terkuat per target")
+            st.dataframe(K2, hide_index=True, **FIT)
+
+
+# =========================================================== KO-KATA KUNCI (PPT) =
+elif page == PAGES[6]:
+    st.markdown("## 🏷️ Ko-kata kunci (Co-occurrence Keywords)")
+    st.caption("Relasi 4 dari 5 (PPT Slide 8 & 19): dua kata kunci terhubung jika muncul di studi yang sama — "
+               "mengungkap **struktur konseptual** dan **tren topik berdasarkan rata-rata tahun terbit**.")
+
+    c1, c2, c3, c4 = st.columns([1.2, 1.2, 1.2, 1.2])
+    src_mode = c1.selectbox("Sumber istilah", ["auto", "keywords", "text"],
+                            format_func=lambda x: {"auto": "Otomatis (Keywords / Teks)",
+                                                   "keywords": "Kolom Keywords",
+                                                   "text": "Ekstraksi Judul & Abstrak"}[x])
+    min_occ = c2.slider("Min. kemunculan kata kunci", 1, 15, 3, help="Ambang kemunculan sesuai PPT Slide 22 (umumnya 3–5).")
+    min_co = c3.slider("Min. ko-kemunculan (edge)", 1, 10, 2)
+    color_by = c4.radio("Warna simpul", ["Klaster Louvain", "Rata-rata Tahun"], horizontal=True)
+
+    with st.expander("🔁 Penyatuan sinonim (Slide 19 — mis. CNN = Convolutional Neural Network)", expanded=False):
+        syn_text = st.text_area("Format `varian = istilah_baku` (satu per baris):", value=DEFAULT_SYNONYMS, height=160)
+
+    G_kw, df_kw, df_kw_pairs, mode_used = build_keyword_network(
+        G, min_occ=min_occ, min_co=min_co, synonym_text=syn_text, source_mode=src_mode
+    )
+    summary_kw, df_kw_m, cl_kw = compute_network_metrics(G_kw)
+
+    k = st.columns(4)
+    kpi(k[0], "Sumber istilah", "Keywords" if "Keywords" in mode_used else "Judul+Abstrak", mode_used)
+    kpi(k[1], "Kata kunci di graf", summary_kw["nodes"], f"ambang ≥ {min_occ} studi")
+    kpi(k[2], "Relasi ko-kemunculan", summary_kw["edges"], f"bobot ≥ {min_co}")
+    kpi(k[3], "Klaster Louvain", summary_kw["n_clusters"], f"modularity {summary_kw['modularity']:.3f}")
+    st.write("")
+
+    tabs = st.tabs(["🕸️ Graf Ko-kata Kunci", "📊 Frekuensi & Tren Tahun", "🔗 Pasangan Kata Kunci"])
+    with tabs[0]:
+        fig_kw = plot_network_plotly(G_kw, cl_kw, "year" if color_by == "Rata-rata Tahun" else "cluster", height=620, label_top=28)
+        if fig_kw:
+            st.plotly_chart(fig_kw, **FIT)
+            st.caption("Ukuran simpul = kekuatan keterhubungan (weighted degree); garis tebal = sering muncul bersamaan. "
+                       "Ubah warna ke **Rata-rata Tahun** untuk melihat topik terbaru (overlay tren).")
+        else:
+            st.info("Graf kosong pada ambang saat ini. Turunkan slider **Min. kemunculan** atau **Min. ko-kemunculan**.")
+    with tabs[1]:
+        if len(df_kw):
+            top_kw = df_kw.head(20).copy()
+            fig_bar = px.bar(top_kw[::-1], x="frekuensi", y="kata_kunci", orientation="h",
+                             color="rata_tahun" if top_kw["rata_tahun"].notna().any() else "frekuensi",
+                             color_continuous_scale="Plasma", text="frekuensi",
+                             hover_data={"rata_tahun": True})
+            fig_bar.update_layout(yaxis_title=None, xaxis_title="Jumlah studi", coloraxis_colorbar_title="Rata tahun")
+            st.plotly_chart(dark(fig_bar, 520), **FIT)
+            st.dataframe(df_kw, hide_index=True, **FIT)
+            st.download_button("⬇️ Unduh kata kunci (CSV)", df_kw.to_csv(index=False).encode("utf-8-sig"),
+                               "kata_kunci.csv", "text/csv")
+    with tabs[2]:
+        if len(df_kw_pairs):
+            st.dataframe(df_kw_pairs, hide_index=True, **FIT)
+            st.download_button("⬇️ Unduh pasangan ko-kata kunci (CSV)", df_kw_pairs.to_csv(index=False).encode("utf-8-sig"),
+                               "ko_kata_kunci.csv", "text/csv")
+        else:
+            st.info("Tidak ada pasangan kata kunci pada ambang saat ini.")
+
+
+# ============================================================ KO-PENULISAN (PPT) =
+elif page == PAGES[7]:
+    st.markdown("## 👥 Ko-penulisan (Co-authorship)")
+    st.caption("Relasi 5 dari 5 (PPT Slide 9 & 19): dua penulis terhubung jika menulis paper bersama — "
+               "mengungkap **jaringan kolaborasi**, pusat riset, dan kelompok yang terisolasi.")
+
+    c1, c2 = st.columns(2)
+    min_p = c1.slider("Minimal jumlah paper penulis", 1, 5, 1)
+    min_c = c2.slider("Minimal kolaborasi bersama (edge)", 1, 5, 1)
+
+    G_au, df_au, df_au_pairs, multi_docs = build_coauthorship_network(G, min_papers=min_p, min_collab=min_c)
+    sum_au, _, cl_au = compute_network_metrics(G_au)
+
+    k = st.columns(4)
+    kpi(k[0], "Penulis unik", len(df_au), "terdeteksi di korpus")
+    kpi(k[1], "Paper multi-penulis", multi_docs, f"dari {len(G)} artikel")
+    kpi(k[2], "Relasi kolaborasi", sum_au["edges"], f"bobot ≥ {min_c}")
+    kpi(k[3], "Klaster kolaborasi", sum_au["n_clusters"], f"density {sum_au['density']:.4f}")
+    st.write("")
+
+    if multi_docs == 0:
+        st.info("ℹ️ Dataset aktif hanya mencantumkan **1 penulis (penulis pertama)** per baris "
+                "(keterbatasan bawaan Scopus Search API). Untuk melihat graf jejaring kolaborasi antar-penulis, "
+                "unggah ekspor **CSV lengkap Scopus / RIS / BibTeX** di menu **📥 Input File Jurnal**.")
+
+    tabs = st.tabs(["📊 Penulis Produktif", "🕸️ Graf Kolaborasi", "🔗 Pasangan Ko-penulisan"])
+    with tabs[0]:
+        if len(df_au):
+            top_au = df_au.head(20)
+            fig_au = px.bar(top_au[::-1], x="jumlah_paper", y="penulis", orientation="h", text="jumlah_paper",
+                            color="jumlah_paper", color_continuous_scale=["#312e81", "#8b5cf6", "#22d3ee"])
+            fig_au.update_layout(coloraxis_showscale=False, yaxis_title=None, xaxis_title="Jumlah artikel")
+            st.plotly_chart(dark(fig_au, 480), **FIT)
+            st.dataframe(df_au, hide_index=True, **FIT)
+    with tabs[1]:
+        if G_au.number_of_edges() > 0:
+            G_plot = G_au.subgraph([n for n in G_au.nodes() if G_au.degree(n) > 0]).copy()
+            for n in G_plot.nodes():
+                G_plot.nodes[n]["label"] = n
+            fig_g = plot_network_plotly(G_plot, cl_au, "cluster", height=600, label_top=25)
+            st.plotly_chart(fig_g, **FIT)
+        else:
+            st.caption("Belum ada edge ko-penulisan pada ambang/dataset ini.")
+    with tabs[2]:
+        if len(df_au_pairs):
+            st.dataframe(df_au_pairs, hide_index=True, **FIT)
+        else:
+            st.caption("Belum ada pasangan kolaborasi penulis yang tercatat.")
+
+
+# ================================================== METRIK & KLASTER LOUVAIN =====
+elif page == PAGES[8]:
+    st.markdown("## 📐 Metrik Jaringan, Deteksi Klaster Louvain & Uji Sensitivitas Ambang")
+    st.caption("Sesuai PPT Slide 20–22: evaluasi **Degree, Weighted Degree, Betweenness (karya jembatan), Modularity (> 0,3 = klaster jelas), Density**, "
+               "uji ketahanan ambang (`k, w, s`), serta **penamaan tema klaster oleh peneliti**.")
+
+    graph_type = st.selectbox(
+        "Pilih jaringan yang dianalisis",
+        ["Ko-sitasi Referensi", "Kopling Bibliografis (Paper–Paper)", "Ko-sitasi Jurnal", "Ko-kata Kunci"],
+    )
+
+    # Kontrol ambang sensitivitas (PPT Slide 22)
+    sc = st.columns(4)
+    k_min = sc[0].slider("Min. kutipan referensi (k)", 1, 10, 2, disabled=(graph_type != "Ko-sitasi Referensi"))
+    w_min = sc[1].slider("Min. bobot ko-sitasi / ko-kata (w)", 1, 10, 2, disabled=(graph_type == "Kopling Bibliografis (Paper–Paper)"))
+    s_min = sc[2].slider("Min. referensi bersama (s)", 1, 10, 2, disabled=(graph_type != "Kopling Bibliografis (Paper–Paper)"))
+    kw_min = sc[3].slider("Min. kemunculan kata kunci", 1, 10, 3, disabled=(graph_type != "Ko-kata Kunci"))
+
+    ex_v = []
+    if graph_type == "Ko-sitasi Jurnal" and len(JR):
+        ex_v = st.multiselect("Kecualikan venue (mis. arXiv)", sorted(JR["jurnal"].tolist()), default=[])
+
+    # Simpan ambang terakhir ke session_state untuk generator paragraf Metode (Slide 24)
+    st.session_state["last_thresholds"] = {"k": k_min, "w": w_min, "s": s_min, "kw": kw_min, "graph": graph_type}
+
+    G_m = build_graph_for_metrics(graph_type, MENTAH, G, k_min=k_min, w_min=w_min, s_min=s_min, kw_min=kw_min, exclude_venues=tuple(ex_v))
+    summary, df_m, cl_map = compute_network_metrics(G_m)
+    st.session_state["last_metrics"] = summary
+
+    # KPI Global (PPT Slide 20)
+    mod_status = "✅ Struktur klaster jelas (> 0,30)" if summary["modularity"] > 0.30 else "⚠️ Klaster lemah / saling tumpang tindih (≤ 0,30)"
+    c = st.columns(5)
+    kpi(c[0], "Node (simpul)", f"{summary['nodes']:,}", graph_type)
+    kpi(c[1], "Edge (garis)", f"{summary['edges']:,}", "relasi berbobot")
+    kpi(c[2], "Density", f"{summary['density']:.4f}", "kepadatan graf (0–1)")
+    kpi(c[3], "Klaster Louvain", summary["n_clusters"], "deteksi otomatis")
+    kpi(c[4], "Modularity", f"{summary['modularity']:.3f}", mod_status)
+    st.write("")
+
+    if summary["nodes"] == 0:
+        st.warning("Tidak ada node yang lolos ambang saat ini. Coba turunkan nilai slider ambang di atas.")
+        st.stop()
+
+    tabs = st.tabs(["🕸️ Graf Klaster Louvain", "📊 Metrik Node & Jembatan", "🏷️ Penamaan Klaster (Slide 21)"])
+
+    with tabs[0]:
+        fig_m = plot_network_plotly(G_m, cl_map, "cluster", height=620, label_top=22)
+        if fig_m:
+            st.plotly_chart(fig_m, **FIT)
+            st.caption("Warna simpul = klaster Louvain; ukuran = weighted degree. Ubah slider ambang untuk menguji ketahanan klaster (Slide 22).")
+
+    with tabs[1]:
+        # Sorot 3 node jembatan antar-klaster (Betweenness tertinggi — Slide 20 & 21)
+        bridges = df_m.sort_values("betweenness", ascending=False).head(3)
+        st.markdown("#### 🌉 Karya / Node Jembatan Antar-Klaster (Betweenness Centrality Tertinggi)")
+        bc = st.columns(min(len(bridges), 3))
+        for idx_b, (_, br) in enumerate(bridges.iterrows()):
+            kpi(bc[idx_b], f"Jembatan #{idx_b + 1} · Klaster {int(br['klaster'])}",
+                cut(br["label"], 36), f"betweenness {br['betweenness']:.4f} · degree {int(br['degree'])}")
+        st.write("")
+        st.markdown("#### Tabel lengkap metrik jaringan per node")
+        st.dataframe(
+            df_m[["klaster", "label", "degree", "weighted_degree", "betweenness", "pagerank", "frekuensi", "tahun"]],
+            hide_index=True, **FIT,
+        )
+        st.download_button("⬇️ Unduh Metrik Node (CSV)", df_m.to_csv(index=False).encode("utf-8-sig"),
+                           "metrik_jaringan.csv", "text/csv")
+
+    with tabs[2]:
+        st.markdown("#### Penamaan Klaster (PPT Slide 21: *Algoritma memberi nomor, peneliti memberi nama*)")
+        st.caption("Baca 5–10 anggota teratas di tiap klaster (urut weighted degree tertinggi), cari benang merah objek/metode/konteks, lalu beri nama tema klaster.")
+        cluster_names = st.session_state.setdefault("cluster_names", {})
+        export_rows = []
+        for cid in sorted(df_m["klaster"].unique()):
+            sub = df_m[df_m["klaster"] == cid].sort_values("weighted_degree", ascending=False)
+            top_bridge = sub.sort_values("betweenness", ascending=False).iloc[0]
+            key_name = f"{graph_type}::C{cid}"
+            default_nm = cluster_names.get(key_name, f"Tema Klaster {cid}")
+            with st.expander(f"Klaster #{cid} · {len(sub)} anggota · Jembatan utama: {cut(top_bridge['label'], 55)}", expanded=(cid <= 3)):
+                nm = st.text_input(f"Nama tema untuk Klaster #{cid}", value=default_nm, key=f"cname_{key_name}")
+                cluster_names[key_name] = nm
+                st.dataframe(sub[["label", "tahun", "weighted_degree", "betweenness", "degree"]].head(10),
+                             hide_index=True, **FIT)
+            for _, row_c in sub.iterrows():
+                export_rows.append({
+                    "klaster_id": cid, "nama_tema_klaster": nm, "label": row_c["label"],
+                    "tahun": row_c["tahun"], "degree": row_c["degree"],
+                    "weighted_degree": row_c["weighted_degree"], "betweenness": row_c["betweenness"],
+                })
+        df_cl_exp = pd.DataFrame(export_rows)
+        st.download_button("⬇️ Unduh Tabel Klaster Bernama (CSV)", df_cl_exp.to_csv(index=False).encode("utf-8-sig"),
+                           "tabel_klaster_louvain.csv", "text/csv")
+
 
 # ================================================================= PDF & GAGAL ===
-elif page == PAGES[5]:
+elif page == PAGES[9]:
     st.markdown("## 📄 Status PDF & daftar referensi gagal")
+    if UL.empty:
+        st.info("Log unduh PDF (`pdf_slr/log_unduh.csv`) hanya tersedia pada dataset bawaan SLR.")
+        st.stop()
     ok = int((UL["status"] == "berhasil").sum())
     c = st.columns(3)
     kpi(c[0], "Laporan dicari", len(UL), "reports sought")
@@ -448,33 +968,86 @@ elif page == PAGES[5]:
         d[1].download_button("⬇️ Daftar gagal (TXT)", t.read_bytes(), "daftar_referensi_gagal.txt")
     st.info("File PDF tidak disertakan di app ini (ukuran & hak cipta). Kategori *open access diblokir* bisa diunduh manual lewat browser.")
 
-# ===================================================================== METODE ====
+
+# ========================================================= METODE & PELAPORAN ====
 else:
-    st.markdown("## ℹ️ Metode")
+    st.markdown("## ℹ️ Metode, Pelaporan Naskah & Daftar Periksa")
     q = DATA / "hasil_slr" / "kueri_dipakai.json"
-    kj = json.loads(q.read_text(encoding="utf-8")) if q.exists() else {}
-    st.markdown('<div class="card"><b>Alur:</b> ① pencarian Scopus (API) → ② lengkapi abstrak (OpenAlex, Semantic Scholar) → '
-                '③ unduh PDF legal (Unpaywall/OpenAlex/Elsevier) → ④ ekstrak referensi (OpenAlex/Crossref) → '
-                '⑤ graf sitasi, bibliographic coupling, ko-sitasi (artikel & jurnal).</div>', unsafe_allow_html=True)
-    st.markdown("#### Kueri Scopus")
-    st.code(kj.get("scopus", "—"), language="text")
-    st.markdown("#### Istilah")
+    kj = json.loads(q.read_text(encoding="utf-8")) if (not IS_CUSTOM and q.exists()) else {}
+    st.markdown('<div class="card"><b>Alur 6 Tahap (PPT Slide 10):</b> ① Perumusan kueri → ② Pencarian (Scopus / unggah CSV/RIS/BibTeX) → '
+                '③ Penggabungan & hapus duplikat (DOI + judul) → ④ Pelengkapan metadata (OpenAlex, Semantic Scholar) → '
+                '⑤ Penyaringan PRISMA → ⑥ Ekstraksi referensi & analisis 5 relasi graf + metrik Louvain.</div>', unsafe_allow_html=True)
+
+    if kj:
+        st.markdown("#### Kueri Scopus")
+        st.code(kj.get("scopus", "—"), language="text")
+
+    # Generator Paragraf Metode otomatis (PPT Slide 24)
+    st.markdown("#### ✍️ Contoh Paragraf Metode Siap Salin (PPT Slide 24)")
+    th = st.session_state.get("last_thresholds", {"k": 2, "w": 2, "s": 2, "kw": 3})
+    lm = st.session_state.get("last_metrics", {})
+    n_ref_tot = int((~NODES["di_korpus"]).sum()) if len(NODES) and "di_korpus" in NODES.columns else 0
+    sumber_txt = custom_ds["filename"] if IS_CUSTOM else "Scopus, OpenAlex, dan Crossref"
+    mod_txt = f" (menghasilkan {lm['n_clusters']} klaster dengan modularity {lm['modularity']:.3f})" if lm else ""
+    paragraf = (
+        f"Metadata dan daftar referensi diambil dari {sumber_txt} dengan total {len(G)} artikel unik "
+        f"dan {n_ref_tot:,} referensi unik setelah penghapusan duplikat berdasarkan DOI dan judul yang dinormalisasi. "
+        f"Analisis mencakup statistik deskriptif, ko-sitasi (referensi dikutip ≥ {th['k']} studi, bobot ko-sitasi ≥ {th['w']}), "
+        f"kopling bibliografis (berbagi ≥ {th['s']} referensi), ko-kemunculan kata kunci (kemunculan ≥ {th['kw']} studi), "
+        f"serta ko-penulisan. Jaringan dibangun dengan Python (NetworkX); klaster diidentifikasi dengan algoritma Louvain "
+        f"(Blondel dkk., 2008){mod_txt} dan diberi nama berdasarkan anggota yang paling berpengaruh serta node jembatan "
+        f"dengan betweenness centrality tertinggi."
+    )
+    st.code(paragraf, language="text")
+
+    st.markdown("#### 📖 Istilah & Metrik (PPT Slide 4 & 20)")
     st.markdown("""
-- **Sitasi langsung**: paper A mengutip paper B.
-- **Bibliographic coupling**: dua paper korpus memakai referensi yang sama.
-- **Ko-sitasi**: dua referensi/jurnal dikutip **bersama** oleh paper korpus yang sama. Makin sering, makin erat hubungannya.
-- **Kekuatan jurnal**: jumlah artikel korpus yang mengutip jurnal itu bersama jurnal lain, dijumlah ke semua mitra.
+- **Sitasi langsung**: paper A mengutip referensi R (mengungkap karya paling berpengaruh).
+- **Ko-sitasi**: dua referensi/jurnal dikutip **bersama** oleh paper yang sama (fondasi intelektual / masa lalu).
+- **Kopling bibliografis**: dua paper dalam korpus mengutip referensi yang sama (tema riset terkini / masa kini).
+- **Ko-kata kunci**: dua istilah muncul pada studi yang sama (struktur konseptual & tren rata-rata tahun).
+- **Ko-penulisan**: dua penulis menerbitkan artikel bersama (jaringan kolaborasi).
+- **Degree / Weighted degree**: jumlah tetangga langsung / jumlah bobot seluruh edge.
+- **Betweenness centrality**: seberapa sering node berada di jalur terpendek antar-node lain (*karya jembatan antar-klaster*).
+- **Modularity (0–1)**: kejelasan pembagian klaster (> 0,30 menandakan struktur klaster jelas).
+- **Density**: proporsi edge yang ada dibandingkan seluruh kemungkinan edge.
 """)
-    st.markdown("#### Keterbatasan")
-    st.markdown("""
-- Korpus kecil (63 artikel) → banyak pasangan ko-sitasi hanya 1–2.
-- Sebagian artikel tanpa daftar referensi di OpenAlex/Crossref; sebagian PDF berbayar tidak terunduh.
-- Nama venue dinormalkan (huruf kecil, tanpa tanda baca), tetapi variasi nama (mis. singkatan konferensi) bisa tetap terpisah.
-- arXiv dihitung sebagai venue; kecualikan di tab Ko-sitasi Jurnal bila perlu.
+
+    st.markdown("#### ⚠️ Enam Keterbatasan yang Perlu Dilaporkan (PPT Slide 25)")
+    st.markdown(f"""
+1. **Cakupan database**: graf hanya mencerminkan literatur yang terindeks pada sumber yang dipakai (korpus saat ini: {len(G)} artikel).
+2. **Kelengkapan referensi**: sumber terbuka (OpenAlex/Crossref) bergantung pada penerbit yang membagikan daftar pustaka; sebagian artikel tanpa DOI/referensi.
+3. **Kualitas data**: variasi nama penulis, kata kunci, dan nama jurnal/konferensi perlu dinormalisasi & disatukan sinonimnya.
+4. **Bias usia sitasi**: karya lama berpeluang lebih banyak dikutip; karya terbaru yang penting bisa belum terlihat menonjol.
+5. **Sensitivitas ambang**: struktur klaster dapat berubah ketika ambang `k, w, s` diubah — laporkan nilai ambang dan uji ketahanannya di menu **📐 Metrik & Klaster**.
+6. **Bukan pengganti membaca**: klaster graf menunjukkan keterkaitan bibliometrik, bukan penilaian kualitas metodologi atau isi temuan studi.
 """)
-    st.markdown("#### Unduh graf lengkap")
-    c = st.columns(3)
-    for col, f in zip(c, ["graf_sitasi.gexf", "graf_sitasi.graphml", "ringkasan_graf.txt"]):
-        p = DATA / "hasil_graf" / f
-        if p.exists():
-            col.download_button(f"⬇️ {f}", p.read_bytes(), f)
+
+    st.markdown("#### ✅ Daftar Periksa Sebelum Naskah Dikirim (PPT Slide 26)")
+    checklist_items = [
+        "Kueri, database, dan tanggal pencarian terdokumentasi",
+        "Duplikat dihapus dan dicatat di flow diagram PRISMA",
+        "Cakupan analisis ditentukan: semua hasil atau studi terinklusi",
+        "Kelengkapan daftar referensi diperiksa per studi",
+        "Kata kunci dan nama penulis sudah dibersihkan / disatukan sinonimnya",
+        "Ambang (k, w, s) dipilih, dilaporkan, dan diuji ketahanannya",
+        "Setiap klaster Louvain sudah diberi nama berdasarkan anggotanya",
+        "Temuan graf dikaitkan dengan sintesis SLR di bagian Diskusi",
+        "Hasil snowballing disaring dan masuk jalur 'metode lain' PRISMA",
+        "Enam keterbatasan analisis bibliometrik sudah dilaporkan di naskah",
+    ]
+    c_l, c_r = st.columns(2)
+    checked = 0
+    for idx_c, item in enumerate(checklist_items):
+        col_t = c_l if idx_c < 5 else c_r
+        if col_t.checkbox(item, key=f"chk_slr_{idx_c}"):
+            checked += 1
+    st.progress(checked / len(checklist_items), text=f"Kelengkapan pelaporan: {checked}/{len(checklist_items)} butir selesai")
+
+    if not IS_CUSTOM:
+        st.markdown("#### Unduh graf lengkap")
+        c = st.columns(3)
+        for col, f in zip(c, ["graf_sitasi.gexf", "graf_sitasi.graphml", "ringkasan_graf.txt"]):
+            p = DATA / "hasil_graf" / f
+            if p.exists():
+                col.download_button(f"⬇️ {f}", p.read_bytes(), f)
