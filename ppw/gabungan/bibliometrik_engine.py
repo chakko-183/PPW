@@ -389,6 +389,44 @@ def fetch_openalex_references(df, progress_cb=None, max_papers=60):
     return {"papers": papers, "nodes": nodes}
 
 
+def pagerank_pure(G, damping=0.85, weight="weight", max_iter=100, tol=1e-8):
+    """PageRank power iteration murni Python (tanpa dependensi scipy; mendukung Graph & DiGraph)."""
+    nodes = list(G.nodes())
+    n = len(nodes)
+    if n == 0:
+        return {}
+    if G.number_of_edges() == 0:
+        return {v: 1.0 / n for v in nodes}
+
+    idx = {v: i for i, v in enumerate(nodes)}
+    directed = G.is_directed()
+    edges = []
+    out_w = [0.0] * n
+    for u, v, d in G.edges(data=True):
+        w = float(d.get(weight, 1.0)) if weight else 1.0
+        if w <= 0:
+            continue
+        iu, iv = idx[u], idx[v]
+        edges.append((iu, iv, w))
+        out_w[iu] += w
+        if not directed and iu != iv:
+            edges.append((iv, iu, w))
+            out_w[iv] += w
+
+    pr = [1.0 / n] * n
+    for _ in range(max_iter):
+        dangling = sum(pr[i] for i in range(n) if out_w[i] == 0.0)
+        base = (1.0 - damping) / n + damping * dangling / n
+        nxt = [base] * n
+        for iu, iv, w in edges:
+            nxt[iv] += damping * pr[iu] * w / out_w[iu]
+        err = sum(abs(a - b) for a, b in zip(nxt, pr))
+        pr = nxt
+        if err < tol:
+            break
+    return {nodes[i]: pr[i] for i in range(n)}
+
+
 # --------------------------------------------------------- turunan tabel graf ----
 def build_tables_from_mentah(mentah_dict):
     """Hitung ulang NODES, REL, PP, KP, K2, JR secara dinamis dari `mentah_dict`."""
@@ -405,7 +443,7 @@ def build_tables_from_mentah(mentah_dict):
             cit_count[r] += 1
             G_cit.add_edge(pk, r)
 
-    pr = nx.pagerank(G_cit) if G_cit.number_of_nodes() else {}
+    pr = pagerank_pure(G_cit, weight=None) if G_cit.number_of_nodes() else {}
 
     # 2. Ko-sitasi referensi
     ref_co = Counter()
@@ -861,7 +899,7 @@ def compute_network_metrics(G):
         w = max(float(d.get("weight", 1)), 1e-6)
         H[u][v]["dist"] = 1.0 / w
     betw = nx.betweenness_centrality(H, weight="dist", normalized=True) if n_edges > 0 else {n: 0.0 for n in G.nodes()}
-    pr = nx.pagerank(G, weight="weight") if n_edges > 0 else {n: 1.0 / n_nodes for n in G.nodes()}
+    pr = pagerank_pure(G, weight="weight") if n_edges > 0 else {n: 1.0 / n_nodes for n in G.nodes()}
 
     rows = []
     for n in G.nodes():
