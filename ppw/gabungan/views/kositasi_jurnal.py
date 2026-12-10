@@ -32,9 +32,13 @@ from bibliometrik_engine import (  # noqa: E402
     build_coauthorship_network,
     build_graph_for_metrics,
     build_keyword_network,
+    build_pdf_zip,
     build_tables_from_mentah,
     compute_network_metrics,
     fetch_openalex_references,
+    find_open_access_pdf,
+    generate_analysis_pdf_report,
+    norm_doi,
     parse_uploaded_file,
 )
 
@@ -287,7 +291,7 @@ PAGES = [
     "🏷️ Ko-kata Kunci",
     "👥 Ko-penulisan",
     "📐 Metrik & Klaster",
-    "📄 PDF & Gagal",
+    "📄 Unduh PDF & Gagal",
     "ℹ️ Metode & Pelaporan",
 ]
 
@@ -529,6 +533,21 @@ elif page == PAGES[2]:
         abs_txt = r["abstract"] if isinstance(r.get("abstract"), str) and r["abstract"].strip() else "<i>Abstrak tidak tersedia.</i>"
         st.markdown(f'<div class="card"><b>{r["title"]}</b><br><span style="color:#8c98bd">{r.get("authors", "")} · {r.get("journal", "")} · {yr_txt}</span>'
                     f'<br><br>{abs_txt}</div>', unsafe_allow_html=True)
+        # Tombol unduh PDF langsung bila file lokal tersedia di pdf_slr/
+        r_doi = norm_doi(r.get("doi", ""))
+        matched_pdf = None
+        if not IS_CUSTOM and len(UL) and "file" in UL.columns and r_doi:
+            m_ul = UL[(UL["status"] == "berhasil") & (UL["doi"].fillna("").map(norm_doi) == r_doi)]
+            if len(m_ul) and isinstance(m_ul.iloc[0]["file"], str):
+                cand = DATA / "pdf_slr" / m_ul.iloc[0]["file"]
+                if cand.exists():
+                    matched_pdf = cand
+        st.write("")
+        if matched_pdf is not None:
+            st.download_button(f"⬇️ Unduh PDF Artikel ({matched_pdf.name})", matched_pdf.read_bytes(),
+                               matched_pdf.name, "application/pdf")
+        elif r_doi:
+            st.caption(f"📄 PDF lokal belum tersedia. Cek unduhan Open Access di menu **📄 Unduh PDF & Gagal** atau buka DOI: https://doi.org/{r_doi}")
 
 
 # ============================================================= KO-SITASI JURNAL ==
@@ -924,49 +943,164 @@ elif page == PAGES[8]:
                            "tabel_klaster_louvain.csv", "text/csv")
 
 
-# ================================================================= PDF & GAGAL ===
+# ============================================================== UNDUH PDF & GAGAL ===
 elif page == PAGES[9]:
-    st.markdown("## 📄 Status PDF & daftar referensi gagal")
-    if UL.empty:
-        st.info("Log unduh PDF (`pdf_slr/log_unduh.csv`) hanya tersedia pada dataset bawaan SLR.")
-        st.stop()
-    ok = int((UL["status"] == "berhasil").sum())
-    c = st.columns(3)
-    kpi(c[0], "Laporan dicari", len(UL), "reports sought")
-    kpi(c[1], "PDF diperoleh", ok, f"{ok / max(len(UL), 1):.0%}")
-    kpi(c[2], "Tidak diperoleh", len(UL) - ok, "reports not retrieved")
-    st.write("")
+    st.markdown("## 📄 Unduh PDF Artikel, Laporan Analisis (PDF) & Status Gagal")
 
-    def kategori(s):
-        s = str(s)
-        if "Tidak ada DOI" in s:
-            return "Tanpa DOI"
-        if "OA tetapi" in s:
-            return "Open access, unduh otomatis diblokir (coba manual)"
-        if "Elsevier: akses ditolak" in s:
-            return "Elsevier tanpa akses institusi"
-        if "tidak open access" in s:
-            return "Berbayar (paywall)"
-        return "Lainnya"
-    GG = GAGAL.copy()
-    GG["kategori"] = GG["alasan_gagal"].map(kategori)
-    a, b = st.columns([1, 1.2])
-    a.plotly_chart(dark(px.pie(GG, names="kategori", hole=.62, title="Penyebab gagal"), 340), **FIT)
-    jal = UL[UL["status"] == "berhasil"]["jalur"].value_counts().reset_index()
-    jal.columns = ["jalur", "pdf"]
-    b.plotly_chart(dark(px.bar(jal, x="jalur", y="pdf", text="pdf", title="PDF berhasil per jalur"), 340), **FIT)
-    st.markdown("#### ❌ Daftar referensi yang PDF-nya tidak dapat diunduh")
-    kat = st.multiselect("Filter kategori", sorted(GG["kategori"].unique()), sorted(GG["kategori"].unique()))
-    v = GG[GG["kategori"].isin(kat)]
-    st.dataframe(v[["no", "referensi", "kategori", "link"]], hide_index=True,
-                 column_config={"link": st.column_config.LinkColumn("Buka DOI", display_text="buka"),
-                                "referensi": st.column_config.TextColumn("Referensi", width="large")}, **FIT)
-    d = st.columns(2)
-    d[0].download_button("⬇️ Daftar gagal (CSV)", GAGAL.to_csv(index=False).encode("utf-8-sig"), "daftar_referensi_gagal.csv", "text/csv")
-    t = DATA / "pdf_slr" / "daftar_referensi_gagal.txt"
-    if t.exists():
-        d[1].download_button("⬇️ Daftar gagal (TXT)", t.read_bytes(), "daftar_referensi_gagal.txt")
-    st.info("File PDF tidak disertakan di app ini (ukuran & hak cipta). Kategori *open access diblokir* bisa diunduh manual lewat browser.")
+    pdf_dir = DATA / "pdf_slr"
+    local_pdfs = sorted(pdf_dir.glob("*.pdf")) if (not IS_CUSTOM and pdf_dir.exists()) else []
+
+    if len(UL):
+        ok = int((UL["status"] == "berhasil").sum())
+        c = st.columns(4)
+        kpi(c[0], "Laporan dicari", len(UL), "reports sought")
+        kpi(c[1], "PDF diperoleh", ok, f"{ok / max(len(UL), 1):.0%} open access")
+        kpi(c[2], "PDF siap unduh lokal", len(local_pdfs), "di folder pdf_slr/")
+        kpi(c[3], "Tidak diperoleh", len(UL) - ok, "reports not retrieved")
+        st.write("")
+
+    t_dl, t_rep, t_fail = st.tabs(["✅ Unduh PDF Artikel", "📑 Ekspor Laporan Analisis (PDF)", "❌ Statistik & Referensi Gagal"])
+
+    # ---- Tab 1: Unduh PDF Lokal + Cari PDF Open Access ----
+    with t_dl:
+        if local_pdfs:
+            st.markdown(f"#### 📂 Daftar PDF Tersedia ({len(local_pdfs)} file)")
+            c_top1, c_top2 = st.columns([2.2, 1])
+            q_pdf = c_top1.text_input("🔍 Cari judul / nama file PDF", key="q_pdf_local")
+            c_top2.write("")
+            c_top2.download_button(
+                f"📦 Unduh Semua PDF ({len(local_pdfs)} file .zip)",
+                build_pdf_zip(local_pdfs),
+                "kumpulan_pdf_slr.zip",
+                "application/zip",
+                **FIT,
+            )
+
+            # Petakan nama file -> judul, tahun, jalur dari log_unduh.csv
+            meta_by_file = {}
+            if len(UL) and "file" in UL.columns:
+                for _, row_u in UL[UL["status"] == "berhasil"].iterrows():
+                    fn = str(row_u.get("file", "") or "").strip()
+                    if fn:
+                        meta_by_file[fn] = row_u
+
+            shown = 0
+            for p_file in local_pdfs:
+                row_u = meta_by_file.get(p_file.name)
+                title_p = str(row_u["title"]) if row_u is not None else p_file.stem
+                yr_p = str(row_u["year"]) if row_u is not None else ""
+                jal_p = str(row_u["jalur"]) if row_u is not None else "Lokal"
+                size_mb = p_file.stat().st_size / (1024 * 1024)
+                if q_pdf and (q_pdf.lower() not in title_p.lower() and q_pdf.lower() not in p_file.name.lower()):
+                    continue
+                shown += 1
+                col_info, col_btn = st.columns([4, 1.3], vertical_alignment="center")
+                col_info.markdown(f"**{shown}. {title_p}**  \n"
+                                  f"<small style='color:#8c98bd'>{yr_p} · {jal_p} · `{p_file.name}` ({size_mb:.2f} MB)</small>",
+                                  unsafe_allow_html=True)
+                col_btn.download_button(
+                    "⬇️ Unduh PDF",
+                    p_file.read_bytes(),
+                    p_file.name,
+                    "application/pdf",
+                    key=f"dl_pdf_{p_file.name}",
+                    **FIT,
+                )
+            if shown == 0:
+                st.caption("Tidak ada PDF yang cocok dengan pencarian.")
+        else:
+            st.info("Belum ada file PDF lokal untuk dataset ini. Gunakan fitur pencarian **Open Access PDF** di bawah berdasarkan DOI.")
+
+        st.divider()
+        st.markdown("#### 🌐 Cari & Unduh PDF Open Access Otomatis (Unpaywall / OpenAlex)")
+        st.caption("Berlaku untuk seluruh artikel di korpus (termasuk file CSV/RIS/BibTeX yang baru Anda unggah) yang memiliki DOI.")
+        df_doi = G[G["doi"].fillna("").astype(str).str.strip() != ""].copy() if "doi" in G.columns else pd.DataFrame()
+        if len(df_doi):
+            pick_oa = st.selectbox("Pilih artikel ber-DOI:", df_doi["title"].tolist(), key="pick_oa_pdf")
+            row_oa = df_doi[df_doi["title"] == pick_oa].iloc[0]
+            doi_oa = norm_doi(row_oa["doi"])
+            st.caption(f"DOI: `https://doi.org/{doi_oa}`")
+            if st.button("🔎 Cari & Ambil PDF Open Access", type="primary"):
+                with st.spinner("Mencari PDF legal Open Access di Unpaywall & OpenAlex…"):
+                    pdf_bytes, oa_url, oa_src, err_msg = find_open_access_pdf(doi_oa)
+                st.session_state["oa_pdf_result"] = {
+                    "title": pick_oa, "doi": doi_oa, "bytes": pdf_bytes,
+                    "url": oa_url, "src": oa_src, "err": err_msg,
+                }
+            oa_res = st.session_state.get("oa_pdf_result")
+            if oa_res and oa_res["doi"] == doi_oa:
+                if oa_res["bytes"]:
+                    safe_fn = re.sub(r"[^a-zA-Z0-9._-]+", "_", doi_oa) + ".pdf"
+                    st.success(f"PDF ditemukan melalui **{oa_res['src']}** ({len(oa_res['bytes']) / 1024:.0f} KB).")
+                    st.download_button(f"⬇️ Simpan {safe_fn}", oa_res["bytes"], safe_fn, "application/pdf")
+                else:
+                    st.warning(oa_res["err"])
+                    if oa_res["url"]:
+                        st.markdown(f"🔗 Buka tautan langsung di browser: [{oa_res['url']}]({oa_res['url']})")
+        else:
+            st.caption("Tidak ada artikel dengan kolom DOI pada dataset aktif.")
+
+    # ---- Tab 2: Ekspor Laporan Ringkasan Analisis ke PDF ----
+    with t_rep:
+        st.markdown("#### 📑 Ekspor Laporan Ringkasan Analisis Bibliometrik (PDF)")
+        st.caption("Menghasilkan dokumen PDF 2 halaman berisi KPI korpus, grafik tren tahun, Top 8 sumber terbit, "
+                   "Top 8 referensi paling dikutip, Top 8 jurnal ko-sitasi, dan paragraf metode.")
+        label_ds = custom_ds["filename"] if IS_CUSTOM else "SLR Multi-label Cyberbullying, Hate Speech & Sarcasm (63 artikel)"
+        th_r = st.session_state.get("last_thresholds", {"k": 2, "w": 2, "s": 2, "kw": 3})
+        lm_r = st.session_state.get("last_metrics", {})
+        n_ref_r = int((~NODES["di_korpus"]).sum()) if len(NODES) and "di_korpus" in NODES.columns else 0
+        paragraf_r = (
+            f"Metadata dan daftar referensi diambil dari {label_ds} ({len(G)} artikel unik, {n_ref_r:,} referensi unik). "
+            f"Analisis mencakup statistik deskriptif, ko-sitasi (k >= {th_r['k']}, w >= {th_r['w']}), kopling bibliografis "
+            f"(s >= {th_r['s']}), ko-kata kunci (kemunculan >= {th_r['kw']}), ko-penulisan, serta klaster Louvain (NetworkX)."
+        )
+        if st.button("📄 Buat Laporan PDF Sekarang", type="primary"):
+            with st.spinner("Menyusun laporan PDF…"):
+                rep_bytes = generate_analysis_pdf_report(label_ds, G, NODES, JR, lm_r, paragraf_r)
+            st.session_state["report_pdf_bytes"] = rep_bytes
+        if st.session_state.get("report_pdf_bytes"):
+            st.success("Laporan PDF siap diunduh!")
+            st.download_button(
+                "⬇️ Unduh Laporan_Analisis_SLR.pdf",
+                st.session_state["report_pdf_bytes"],
+                "Laporan_Analisis_SLR.pdf",
+                "application/pdf",
+            )
+
+    # ---- Tab 3: Statistik & Referensi Gagal ----
+    with t_fail:
+        if UL.empty or GAGAL.empty:
+            st.info("Statistik & daftar referensi gagal (`pdf_slr/log_unduh.csv`) hanya tersedia pada dataset bawaan SLR.")
+        else:
+            def kategori(s):
+                s = str(s)
+                if "Tidak ada DOI" in s:
+                    return "Tanpa DOI"
+                if "OA tetapi" in s:
+                    return "Open access, unduh otomatis diblokir (coba manual)"
+                if "Elsevier: akses ditolak" in s:
+                    return "Elsevier tanpa akses institusi"
+                if "tidak open access" in s:
+                    return "Berbayar (paywall)"
+                return "Lainnya"
+            GG = GAGAL.copy()
+            GG["kategori"] = GG["alasan_gagal"].map(kategori)
+            a, b = st.columns([1, 1.2])
+            a.plotly_chart(dark(px.pie(GG, names="kategori", hole=.62, title="Penyebab gagal"), 340), **FIT)
+            jal = UL[UL["status"] == "berhasil"]["jalur"].value_counts().reset_index()
+            jal.columns = ["jalur", "pdf"]
+            b.plotly_chart(dark(px.bar(jal, x="jalur", y="pdf", text="pdf", title="PDF berhasil per jalur"), 340), **FIT)
+            st.markdown("#### ❌ Daftar referensi yang PDF-nya tidak dapat diunduh")
+            kat = st.multiselect("Filter kategori", sorted(GG["kategori"].unique()), sorted(GG["kategori"].unique()))
+            v = GG[GG["kategori"].isin(kat)]
+            st.dataframe(v[["no", "referensi", "kategori", "link"]], hide_index=True,
+                         column_config={"link": st.column_config.LinkColumn("Buka DOI", display_text="buka"),
+                                        "referensi": st.column_config.TextColumn("Referensi", width="large")}, **FIT)
+            d = st.columns(2)
+            d[0].download_button("⬇️ Daftar gagal (CSV)", GAGAL.to_csv(index=False).encode("utf-8-sig"), "daftar_referensi_gagal.csv", "text/csv")
+            t = DATA / "pdf_slr" / "daftar_referensi_gagal.txt"
+            if t.exists():
+                d[1].download_button("⬇️ Daftar gagal (TXT)", t.read_bytes(), "daftar_referensi_gagal.txt")
 
 
 # ========================================================= METODE & PELAPORAN ====

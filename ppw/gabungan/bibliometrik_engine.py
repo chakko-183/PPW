@@ -13,9 +13,16 @@ import hashlib
 import io
 import json
 import re
+import textwrap
+import zipfile
 from collections import Counter, defaultdict
 from itertools import combinations
+from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
 import networkx as nx
 import pandas as pd
 import requests
@@ -924,3 +931,184 @@ def compute_network_metrics(G):
         "n_clusters": len(comms),
     }
     return summary, df_m, cluster_of
+
+
+# -------------------------------------------- Unduh PDF (Lokal, OA, & Laporan) --
+def build_pdf_zip(pdf_paths):
+    """Gabungkan daftar file PDF lokal menjadi 1 arsip ZIP di memori."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for p in pdf_paths:
+            path = Path(p)
+            if path.exists() and path.is_file():
+                zf.write(path, arcname=path.name)
+    return buf.getvalue()
+
+
+def find_open_access_pdf(doi):
+    """Cari & coba unduh PDF legal Open Access lewat Unpaywall / OpenAlex berdasarkan DOI."""
+    d = norm_doi(doi)
+    if not d:
+        return None, "", "", "Artikel tidak memiliki DOI."
+    sess = requests.Session()
+    sess.headers.update({"User-Agent": "SLRStudioBibliometrik/1.0 (mailto:research@example.org)"})
+
+    candidates = []
+    # 1. Unpaywall
+    try:
+        r = sess.get(f"https://api.unpaywall.org/v2/{d}", params={"email": "research@example.org"}, timeout=12)
+        if r.status_code == 200:
+            j = r.json()
+            best = j.get("best_oa_location") or {}
+            if best.get("url_for_pdf"):
+                candidates.append(("Unpaywall", best["url_for_pdf"]))
+            for loc in j.get("oa_locations") or []:
+                if loc.get("url_for_pdf"):
+                    candidates.append(("Unpaywall", loc["url_for_pdf"]))
+    except requests.RequestException:
+        pass
+
+    # 2. OpenAlex
+    try:
+        r = sess.get(f"https://api.openalex.org/works/https://doi.org/{d}", timeout=12)
+        if r.status_code == 200:
+            w = r.json()
+            oa = w.get("open_access") or {}
+            if oa.get("oa_url"):
+                candidates.append(("OpenAlex", oa["oa_url"]))
+            best = w.get("best_oa_location") or {}
+            if best.get("pdf_url"):
+                candidates.append(("OpenAlex", best["pdf_url"]))
+    except requests.RequestException:
+        pass
+
+    seen = set()
+    uniq = []
+    for src, url in candidates:
+        if url and url not in seen:
+            seen.add(url)
+            uniq.append((src, url))
+
+    if not uniq:
+        return None, f"https://doi.org/{d}", "", "Tidak ditemukan tautan PDF Open Access (kemungkinan berbayar/paywall)."
+
+    first_src, first_url = uniq[0]
+    for src, url in uniq[:4]:
+        try:
+            resp = sess.get(url, timeout=18, allow_redirects=True)
+            ctype = resp.headers.get("Content-Type", "").lower()
+            if resp.status_code == 200 and (resp.content[:4] == b"%PDF" or "pdf" in ctype):
+                return resp.content, url, src, ""
+        except requests.RequestException:
+            continue
+    return None, first_url, first_src, "Tautan Open Access ditemukan, tetapi penerbit memblokir unduh otomatis — silakan buka tautan langsung di browser."
+
+
+def generate_analysis_pdf_report(title_label, G_df, NODES, JR, summary_metrics=None, paragraf_metode=""):
+    """Buat laporan ringkasan analisis bibliometrik (PDF 2 halaman) memakai matplotlib PdfPages."""
+    buf = io.BytesIO()
+    n_art = len(G_df)
+    n_ref = int((~NODES["di_korpus"]).sum()) if len(NODES) and "di_korpus" in NODES.columns else 0
+    n_jr = len(JR)
+    yrs = pd.to_numeric(G_df["year"], errors="coerce").dropna().astype(int) if "year" in G_df.columns else pd.Series([], dtype=int)
+    yr_span = f"{yrs.min()}–{yrs.max()}" if len(yrs) else "-"
+
+    with PdfPages(buf) as pdf:
+        # -------- Halaman 1: Ringkasan + Tren Tahun + Sumber Terbit Utama --------
+        fig = plt.figure(figsize=(8.27, 11.69))  # A4 portrait
+        fig.patch.set_facecolor("#ffffff")
+
+        fig.text(0.07, 0.94, "Laporan Analisis Bibliometrik Berbasis Graf (SLR Studio)",
+                 fontsize=15, fontweight="bold", color="#111827")
+        fig.text(0.07, 0.915, f"Dataset: {title_label}", fontsize=10, color="#4b5563")
+
+        # Ringkasan angka
+        kpi_lines = [
+            f"Artikel Korpus: {n_art} ({yr_span})   |   Referensi Unik: {n_ref:,}   |   Jurnal Ko-sitasi: {n_jr:,}",
+        ]
+        if summary_metrics and summary_metrics.get("nodes"):
+            kpi_lines.append(
+                f"Metrik Terakhir — Node: {summary_metrics['nodes']} | Edge: {summary_metrics['edges']} | "
+                f"Density: {summary_metrics['density']:.4f} | Klaster Louvain: {summary_metrics['n_clusters']} | "
+                f"Modularity: {summary_metrics['modularity']:.3f}"
+            )
+        fig.text(0.07, 0.875, "\n".join(kpi_lines), fontsize=9.5, color="#1f2937",
+                 bbox=dict(boxstyle="round,pad=0.6", facecolor="#f3f4f6", edgecolor="#d1d5db"))
+
+        # Plot 1: Tren publikasi per tahun
+        ax1 = fig.add_axes([0.10, 0.54, 0.82, 0.27])
+        if len(yrs):
+            yc = yrs.value_counts().sort_index()
+            ax1.bar(yc.index.astype(str), yc.values, color="#6d28d9")
+            for idx_b, val in enumerate(yc.values):
+                ax1.text(idx_b, val + 0.15, str(val), ha="center", va="bottom", fontsize=8)
+            ax1.set_title("Tren Publikasi Korpus per Tahun", fontsize=11, fontweight="bold")
+            ax1.set_ylabel("Jumlah Artikel", fontsize=9)
+            ax1.grid(axis="y", alpha=0.25)
+        else:
+            ax1.text(0.5, 0.5, "Data tahun tidak tersedia", ha="center", va="center")
+            ax1.axis("off")
+
+        # Plot 2: Top 8 sumber terbit utama
+        ax2 = fig.add_axes([0.38, 0.11, 0.54, 0.34])
+        if "journal" in G_df.columns:
+            js = G_df["journal"].fillna("").astype(str).str.strip()
+            js = js[js != ""].value_counts().head(8)
+            if len(js):
+                labels = [s if len(s) <= 38 else s[:37] + "…" for s in js.index[::-1]]
+                ax2.barh(labels, js.values[::-1], color="#0891b2")
+                ax2.set_title("Top 8 Sumber Terbit Utama (Korpus)", fontsize=11, fontweight="bold")
+                ax2.set_xlabel("Jumlah Artikel", fontsize=9)
+                ax2.tick_params(axis="y", labelsize=8)
+                ax2.grid(axis="x", alpha=0.25)
+            else:
+                ax2.axis("off")
+        else:
+            ax2.axis("off")
+
+        pdf.savefig(fig)
+        plt.close(fig)
+
+        # -------- Halaman 2: Top Referensi + Top Jurnal Ko-sitasi + Metode --------
+        fig2 = plt.figure(figsize=(8.27, 11.69))
+        fig2.patch.set_facecolor("#ffffff")
+        fig2.text(0.07, 0.94, "Temuan Referensi, Ko-sitasi Jurnal & Ringkasan Metode",
+                  fontsize=14, fontweight="bold", color="#111827")
+
+        ax3 = fig2.add_axes([0.42, 0.59, 0.50, 0.30])
+        refs = NODES[~NODES["di_korpus"]].sort_values("dikutip_oleh_korpus", ascending=False).head(8) if len(NODES) and "di_korpus" in NODES.columns else pd.DataFrame()
+        if len(refs):
+            rlab = [(str(t)[:40] + "…" if len(str(t)) > 40 else str(t)) for t in refs["judul"].tolist()[::-1]]
+            rval = refs["dikutip_oleh_korpus"].tolist()[::-1]
+            ax3.barh(rlab, rval, color="#db2777")
+            ax3.set_title("Top 8 Referensi Paling Sering Dikutip", fontsize=11, fontweight="bold")
+            ax3.set_xlabel("Dikutip oleh N Artikel Korpus", fontsize=9)
+            ax3.tick_params(axis="y", labelsize=8)
+            ax3.grid(axis="x", alpha=0.25)
+        else:
+            ax3.text(0.5, 0.5, "Data referensi belum tersedia", ha="center", va="center")
+            ax3.axis("off")
+
+        ax4 = fig2.add_axes([0.42, 0.25, 0.50, 0.27])
+        if len(JR) and "total_kekuatan_kosita" in JR.columns:
+            top_jr = JR.head(8)
+            jlab = [(str(t)[:40] + "…" if len(str(t)) > 40 else str(t)) for t in top_jr["jurnal"].tolist()[::-1]]
+            jval = top_jr["total_kekuatan_kosita"].tolist()[::-1]
+            ax4.barh(jlab, jval, color="#4f46e5")
+            ax4.set_title("Top 8 Jurnal dengan Kekuatan Ko-sitasi Tertinggi", fontsize=11, fontweight="bold")
+            ax4.set_xlabel("Total Kekuatan Ko-sitasi", fontsize=9)
+            ax4.tick_params(axis="y", labelsize=8)
+            ax4.grid(axis="x", alpha=0.25)
+        else:
+            ax4.text(0.5, 0.5, "Data ko-sitasi jurnal belum tersedia", ha="center", va="center")
+            ax4.axis("off")
+
+        wrapped = textwrap.fill(paragraf_metode or "Laporan dihasilkan secara otomatis oleh SLR Studio.", width=95)
+        fig2.text(0.07, 0.19, "Ringkasan Metode:", fontsize=10, fontweight="bold", color="#111827")
+        fig2.text(0.07, 0.05, wrapped, fontsize=8.5, color="#374151", va="bottom",
+                  bbox=dict(boxstyle="round,pad=0.5", facecolor="#f9fafb", edgecolor="#d1d5db"))
+
+        pdf.savefig(fig2)
+        plt.close(fig2)
+
+    return buf.getvalue()
