@@ -948,7 +948,14 @@ elif page == PAGES[9]:
     st.markdown("## 📄 Unduh PDF Artikel, Laporan Analisis (PDF) & Status Gagal")
 
     pdf_dir = DATA / "pdf_slr"
-    local_pdfs = sorted(pdf_dir.glob("*.pdf")) if (not IS_CUSTOM and pdf_dir.exists()) else []
+    if not IS_CUSTOM and pdf_dir.exists():
+        if len(UL) and "file" in UL.columns:
+            ok_files = [str(f).strip() for f in UL[UL["status"] == "berhasil"]["file"].dropna() if str(f).strip()]
+            local_pdfs = [pdf_dir / fn for fn in ok_files if (pdf_dir / fn).exists()]
+        else:
+            local_pdfs = sorted(pdf_dir.glob("*.pdf"))
+    else:
+        local_pdfs = []
 
     if len(UL):
         ok = int((UL["status"] == "berhasil").sum())
