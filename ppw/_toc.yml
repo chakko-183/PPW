@@ -15,3 +15,6 @@ chapters:
   sections:
     - file: page_rank
     - file: WebCrawling_PageRank
+    - file: pagerank_kalimat
+    - file: textrank
+    - file: kositasi_jurnal
