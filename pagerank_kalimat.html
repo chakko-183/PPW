@@ -1,0 +1,964 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Crawling Dokumen, Cosine Similarity Antar Kalimat, Graph &amp; PageRank (TextRank) &#8212; Pencarian &amp; Penambangan Web</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+
+  
+  <link href="_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=eba8b062" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
+  <script src="_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'pagerank_kalimat';</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="TextRank: Peringkasan Dokumen Ekstraktif dari Hasil Crawling dengan Filter Kemiripan (&lt; 0,2)" href="textrank.html" />
+    <link rel="prev" title="Web Crawling &amp; Analisis PageRank" href="WebCrawling_PageRank.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-primary-sidebar-checkbox"/>
+  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-secondary-sidebar-checkbox"/>
+  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         id="search-input"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+  </div>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <div class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo.jpg" class="logo__image only-light" alt="Pencarian & Penambangan Web - Home"/>
+    <script>document.write(`<img src="_static/logo.jpg" class="logo__image only-dark" alt="Pencarian & Penambangan Web - Home"/>`);</script>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+ <script>
+ document.write(`
+   <button class="btn search-button-field search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <span class="search-button__default-text">Search</span>
+    <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+   </button>
+ `);
+ </script></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    Welcome to my Pencarian & Penambangan Web
+                </a>
+            </li>
+        </ul>
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="pengantar.html">Web Mining</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="crawlingdata.html">Crawling Data Detik.com</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="crawlingdata2.html">Lanjutan:</a></li>
+
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="skipgram.html">Skip-gram (Word2Vec)</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="klasifikasi_skipgram.html">Klasifikasi Berita Detik</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="graph.html">Graph Netwrokx</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="page_rank.html">Page Rank</a></li>
+<li class="toctree-l2"><a class="reference internal" href="WebCrawling_PageRank.html">Web Crawling &amp; Analisis PageRank</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Crawling Dokumen, Cosine Similarity Antar Kalimat, Graph &amp; PageRank (TextRank)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="textrank.html">TextRank: Peringkasan Dokumen Ekstraktif dari Hasil Crawling dengan Filter Kemiripan (<code class="docutils literal notranslate"><span class="pre">&lt;</span> <span class="pre">0,2</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kositasi_jurnal.html">Analisis Bibliometrik &amp; Ko-sitasi Jurnal untuk Systematic Literature Review (SLR)</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/chakko-183/PPW" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/chakko-183/PPW/issues/new?title=Issue%20on%20page%20%2Fpagerank_kalimat.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/pagerank_kalimat.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script>
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+  </button>
+`);
+</script>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Crawling Dokumen, Cosine Similarity Antar Kalimat, Graph & PageRank (TextRank)</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-library-crawling-dokumen">1. Import Library &amp; Crawling Dokumen</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ekstraksi-kalimat">2. Ekstraksi Kalimat</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vektor-tf-idf-matriks-cosine-similarity-antar-kalimat">3. Vektor TF-IDF &amp; Matriks Cosine Similarity Antar Kalimat</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pembentukan-graph-pembatasan-sisi-threshold-0-10">4. Pembentukan Graph &amp; Pembatasan Sisi (<code class="docutils literal notranslate"><span class="pre">THRESHOLD</span> <span class="pre">=</span> <span class="pre">0.10</span></code>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#perhitungan-pagerank-visualisasi-graph-kalimat-interaktif">5. Perhitungan PageRank &amp; Visualisasi Graph Kalimat Interaktif</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="crawling-dokumen-cosine-similarity-antar-kalimat-graph-pagerank-textrank">
+<h1>Crawling Dokumen, Cosine Similarity Antar Kalimat, Graph &amp; PageRank (TextRank)<a class="headerlink" href="#crawling-dokumen-cosine-similarity-antar-kalimat-graph-pagerank-textrank" title="Link to this heading">#</a></h1>
+<p>Notebook ini mendemonstrasikan alur lengkap ekstraksi kalimat penting dari sebuah dokumen web:</p>
+<ol class="arabic simple">
+<li><p><strong>Crawling dokumen</strong> berita dari URL menggunakan <code class="docutils literal notranslate"><span class="pre">requests</span></code> &amp; <code class="docutils literal notranslate"><span class="pre">BeautifulSoup</span></code>.</p></li>
+<li><p><strong>Ekstraksi kalimat</strong> dari isi paragraf artikel.</p></li>
+<li><p><strong>Representasi TF-IDF &amp; Cosine Similarity</strong> antar seluruh pasangan kalimat.</p></li>
+<li><p><strong>Pembentukan Graph &amp; Pembatasan Sisi</strong> (hanya sisi dengan <code class="docutils literal notranslate"><span class="pre">cosine_similarity</span> <span class="pre">&gt;=</span> <span class="pre">THRESHOLD</span></code>).</p></li>
+<li><p><strong>Perhitungan PageRank</strong> untuk menentukan kalimat paling penting (ringkasan ekstraktif) beserta <strong>visualisasi graf interaktif</strong> (bisa digeser, di-zoom, dan diklik untuk membaca detail kalimat).</p></li>
+</ol>
+<section id="import-library-crawling-dokumen">
+<h2>1. Import Library &amp; Crawling Dokumen<a class="headerlink" href="#import-library-crawling-dokumen" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bs4</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeautifulSoup</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">TfidfVectorizer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics.pairwise</span><span class="w"> </span><span class="kn">import</span> <span class="n">cosine_similarity</span>
+
+<span class="c1"># Ganti URL dengan artikel lain bila diinginkan</span>
+<span class="n">URL</span> <span class="o">=</span> <span class="s2">"https://health.detik.com/berita-detikhealth/d-4965904/andrea-dian-sembuh-dari-corona-ini-artinya"</span>
+<span class="n">HEADERS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"User-Agent"</span><span class="p">:</span> <span class="s2">"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"</span><span class="p">}</span>
+
+<span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">URL</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">HEADERS</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+<span class="n">soup</span> <span class="o">=</span> <span class="n">BeautifulSoup</span><span class="p">(</span><span class="n">resp</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="s2">"html.parser"</span><span class="p">)</span>
+
+<span class="n">title</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"h1"</span><span class="p">)</span><span class="o">.</span><span class="n">get_text</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="n">strip</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"h1"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"Artikel"</span>
+<span class="n">body</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"div"</span><span class="p">,</span> <span class="n">class_</span><span class="o">=</span><span class="s2">"detail__body-text"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"article"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">soup</span>
+<span class="n">paragraphs</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s+"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\[\d+\]"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">get_text</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="n">strip</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">body</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s2">"p"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">get_text</span><span class="p">(</span><span class="n">strip</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mi">40</span>
+    <span class="ow">and</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">get_text</span><span class="p">(</span><span class="n">strip</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"baca juga"</span><span class="p">,</span> <span class="s2">"simak video"</span><span class="p">,</span> <span class="s2">"lihat juga"</span><span class="p">))</span>
+<span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Judul dokumen  : </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Total paragraf : </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">paragraphs</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Judul dokumen  : Andrea Dian Sembuh dari Corona, Ini Artinya
+Total paragraf : 6
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="ekstraksi-kalimat">
+<h2>2. Ekstraksi Kalimat<a class="headerlink" href="#ekstraksi-kalimat" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">dokumen</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">paragraphs</span><span class="p">)</span>
+<span class="n">sentences</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?&lt;=[.!?])\s+"</span><span class="p">,</span> <span class="n">dokumen</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="o">&gt;</span> <span class="mi">30</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Total kalimat diekstrak: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sentences</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sentences</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"K</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Total kalimat diekstrak: 10
+
+K1: Andrea Dian akhirnya sembuh setelah menjalani tiga minggu perawatan melawan virus corona COVID-19.
+K2: Kini Andrea Dian melepas rindu bersama sang suami, Ganindra Bimo dan mengunggah foto berdua.
+K3: Kabar membahagiakan tersebut diunggah Andrea Dian lewat akun Instagram pribadinya.
+K4: "Hi temen2 smua , setelah melalui 3 minggu perawatan , akhirnya aku DISEMBUHKAN dari covid-19 .
+K5: Tuhan angkat semua virus ditubuhku , dan 2 hasil test terakhirnya baik!" tulis Andrea Dian, seperti dilihat detikcom, Minggu (5/4/2020).
+K6: Dalam berbagai kesempatan, juru bicara pemerintah untuk penanganan virus corona COVID-19, Achmad Yurianto, menjelaskan bahwa pasien dinyatakan sembuh apabila dalam 2 kali pemeriksaan hasilnya selalu negatif.
+K7: Pemeriksaan dilakukan dengan PRC (Polymerase Chain Reaction).
+K8: Diyakini, seseorang yang telah dinyatakan sembuh dari virus corona COVID-19 akan membentuk kekebalan sehingga tidak mudah terinfeksi.
+K9: Meski ada beberapa laporan menyebut ada pasien yang terinfeksi untuk kedua kalinya, butuh penelitian lebih lanjut untuk memastikan adanya risiko reinfeksi.
+K10: "Bahkan kita yakini yang 150 orang ini telah sembuh dan memiliki imunitas kekebalan terhadap virus COVID-19," kata Yuri dalam konferensi pers di Media Center Gugus Tugas COVID-19 di BNPB.
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="vektor-tf-idf-matriks-cosine-similarity-antar-kalimat">
+<h2>3. Vektor TF-IDF &amp; Matriks Cosine Similarity Antar Kalimat<a class="headerlink" href="#vektor-tf-idf-matriks-cosine-similarity-antar-kalimat" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">stopwords_id</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"yang"</span><span class="p">,</span> <span class="s2">"dan"</span><span class="p">,</span> <span class="s2">"di"</span><span class="p">,</span> <span class="s2">"ke"</span><span class="p">,</span> <span class="s2">"dari"</span><span class="p">,</span> <span class="s2">"pada"</span><span class="p">,</span> <span class="s2">"untuk"</span><span class="p">,</span> <span class="s2">"dengan"</span><span class="p">,</span> <span class="s2">"adalah"</span><span class="p">,</span>
+    <span class="s2">"ini"</span><span class="p">,</span> <span class="s2">"itu"</span><span class="p">,</span> <span class="s2">"atau"</span><span class="p">,</span> <span class="s2">"dalam"</span><span class="p">,</span> <span class="s2">"sebagai"</span><span class="p">,</span> <span class="s2">"oleh"</span><span class="p">,</span> <span class="s2">"dapat"</span><span class="p">,</span> <span class="s2">"juga"</span><span class="p">,</span>
+    <span class="s2">"tidak"</span><span class="p">,</span> <span class="s2">"seperti"</span><span class="p">,</span> <span class="s2">"tersebut"</span><span class="p">,</span> <span class="s2">"akan"</span><span class="p">,</span> <span class="s2">"secara"</span><span class="p">,</span> <span class="s2">"lebih"</span><span class="p">,</span> <span class="s2">"suatu"</span><span class="p">,</span> <span class="s2">"bahwa"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="n">vectorizer</span> <span class="o">=</span> <span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">lowercase</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stop_words</span><span class="o">=</span><span class="n">stopwords_id</span><span class="p">)</span>
+<span class="n">tfidf_matrix</span> <span class="o">=</span> <span class="n">vectorizer</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">sentences</span><span class="p">)</span>
+<span class="n">cos_sim</span> <span class="o">=</span> <span class="n">cosine_similarity</span><span class="p">(</span><span class="n">tfidf_matrix</span><span class="p">)</span>
+
+<span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"K</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">sentences</span><span class="p">))]</span>
+<span class="n">df_sim</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">cos_sim</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">labels</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Dimensi matriks TF-IDF: </span><span class="si">{</span><span class="n">tfidf_matrix</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Matriks Cosine Similarity:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df_sim</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+
+<span class="c1"># Heatmap Cosine Similarity</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">5.5</span><span class="p">))</span>
+<span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">cos_sim</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"YlGnBu"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)));</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">(</span><span class="n">labels</span><span class="p">);</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)):</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cos_sim</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
+                <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"white"</span> <span class="k">if</span> <span class="n">cos_sim</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.55</span> <span class="k">else</span> <span class="s2">"#111827"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Cosine Similarity"</span><span class="p">,</span> <span class="n">shrink</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Matriks Cosine Similarity Antar Kalimat"</span><span class="p">,</span> <span class="n">fontweight</span><span class="o">=</span><span class="s2">"bold"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Dimensi matriks TF-IDF: (10, 111)
+
+Matriks Cosine Similarity:
+         K1      K2      K3      K4      K5      K6      K7      K8      K9     K10
+K1   1.0000  0.0863  0.1060  0.3796  0.1631  0.1632  0.0000  0.2210  0.0000  0.1594
+K2   0.0863  1.0000  0.0904  0.0000  0.0684  0.0000  0.0000  0.0000  0.0000  0.0000
+K3   0.1060  0.0904  1.0000  0.0000  0.0839  0.0000  0.0000  0.0000  0.0000  0.0000
+K4   0.3796  0.0000  0.0000  1.0000  0.0485  0.0538  0.0000  0.0729  0.0000  0.0978
+K5   0.1631  0.0684  0.0839  0.0485  1.0000  0.0223  0.0000  0.0301  0.0000  0.0202
+K6   0.1632  0.0000  0.0000  0.0538  0.0223  1.0000  0.0708  0.2059  0.0394  0.1098
+K7   0.0000  0.0000  0.0000  0.0000  0.0000  0.0708  1.0000  0.0000  0.0000  0.0000
+K8   0.2210  0.0000  0.0000  0.0729  0.0301  0.2059  0.0000  1.0000  0.0534  0.2462
+K9   0.0000  0.0000  0.0000  0.0000  0.0000  0.0394  0.0000  0.0534  1.0000  0.0000
+K10  0.1594  0.0000  0.0000  0.0978  0.0202  0.1098  0.0000  0.2462  0.0000  1.0000
+</pre></div>
+</div>
+<img alt="_images/336bb9c15544ec80881c4680fa86bd35ade0763a2e5e32c049d78d717e632e29.png" src="_images/336bb9c15544ec80881c4680fa86bd35ade0763a2e5e32c049d78d717e632e29.png" />
+</div>
+</div>
+</section>
+<section id="pembentukan-graph-pembatasan-sisi-threshold-0-10">
+<h2>4. Pembentukan Graph &amp; Pembatasan Sisi (<code class="docutils literal notranslate"><span class="pre">THRESHOLD</span> <span class="pre">=</span> <span class="pre">0.10</span></code>)<a class="headerlink" href="#pembentukan-graph-pembatasan-sisi-threshold-0-10" title="Link to this heading">#</a></h2>
+<p>Sisi hanya dibentuk jika kemiripan antar kalimat <span class="math notranslate nohighlight">\(\ge 0.10\)</span> agar graf tidak terlalu padat oleh hubungan yang lemah.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">THRESHOLD</span> <span class="o">=</span> <span class="mf">0.10</span>
+
+<span class="n">G</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">Graph</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sentences</span><span class="p">):</span>
+    <span class="n">G</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="sa">f</span><span class="s2">"K</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">teks</span><span class="o">=</span><span class="n">s</span><span class="p">)</span>
+
+<span class="n">edges_kept</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">sentences</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">sentences</span><span class="p">)):</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">cos_sim</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">w</span> <span class="o">&gt;=</span> <span class="n">THRESHOLD</span><span class="p">:</span>
+            <span class="n">G</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="sa">f</span><span class="s2">"K</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"K</span><span class="si">{</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="n">w</span><span class="p">)</span>
+            <span class="n">edges_kept</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"Kalimat 1"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"K</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Kalimat 2"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"K</span><span class="si">{</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Cosine Similarity"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="mi">4</span><span class="p">)})</span>
+
+<span class="n">df_edges</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">edges_kept</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Cosine Similarity"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Threshold sisi : cosine &gt;= </span><span class="si">{</span><span class="n">THRESHOLD</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Jumlah node    : </span><span class="si">{</span><span class="n">G</span><span class="o">.</span><span class="n">number_of_nodes</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Jumlah sisi    : </span><span class="si">{</span><span class="n">G</span><span class="o">.</span><span class="n">number_of_edges</span><span class="p">()</span><span class="si">}</span><span class="s2"> dari </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sentences</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">sentences</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">//</span><span class="mi">2</span><span class="si">}</span><span class="s2"> kemungkinan pasangan</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df_edges</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Threshold sisi : cosine &gt;= 0.1
+Jumlah node    : 10
+Jumlah sisi    : 9 dari 45 kemungkinan pasangan
+
+Kalimat 1 Kalimat 2  Cosine Similarity
+       K1        K4             0.3796
+       K8       K10             0.2462
+       K1        K8             0.2210
+       K6        K8             0.2059
+       K1        K6             0.1632
+       K1        K5             0.1631
+       K1       K10             0.1594
+       K6       K10             0.1098
+       K1        K3             0.1060
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="perhitungan-pagerank-visualisasi-graph-kalimat-interaktif">
+<h2>5. Perhitungan PageRank &amp; Visualisasi Graph Kalimat Interaktif<a class="headerlink" href="#perhitungan-pagerank-visualisasi-graph-kalimat-interaktif" title="Link to this heading">#</a></h2>
+<p>Graf di bawah bersifat <strong>aktif/interaktif</strong> (<code class="docutils literal notranslate"><span class="pre">vis-network</span></code>): seret simpul, <em>scroll</em> untuk memperbesar/memperkecil, dan arahkan kursor atau klik simpul untuk melihat teks kalimat lengkap beserta skor PageRank.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">html</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">html_lib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTML</span><span class="p">,</span> <span class="n">display</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pagerank_berbobot</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">damping</span><span class="o">=</span><span class="mf">0.85</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""PageRank power iteration berbobot (aman tanpa dependensi scipy)."""</span>
+    <span class="n">nodes</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">())</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nodes</span><span class="p">)}</span>
+    <span class="n">out_w</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>
+    <span class="n">edges</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"weight"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+        <span class="n">iu</span><span class="p">,</span> <span class="n">iv</span> <span class="o">=</span> <span class="n">idx</span><span class="p">[</span><span class="n">u</span><span class="p">],</span> <span class="n">idx</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
+        <span class="n">edges</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">iu</span><span class="p">,</span> <span class="n">iv</span><span class="p">,</span> <span class="n">w</span><span class="p">))</span>
+        <span class="n">edges</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">iv</span><span class="p">,</span> <span class="n">iu</span><span class="p">,</span> <span class="n">w</span><span class="p">))</span>
+        <span class="n">out_w</span><span class="p">[</span><span class="n">iu</span><span class="p">]</span> <span class="o">+=</span> <span class="n">w</span>
+        <span class="n">out_w</span><span class="p">[</span><span class="n">iv</span><span class="p">]</span> <span class="o">+=</span> <span class="n">w</span>
+    <span class="n">pr</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">n</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_iter</span><span class="p">):</span>
+        <span class="n">dangling</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">pr</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">if</span> <span class="n">out_w</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">damping</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span> <span class="o">+</span> <span class="n">damping</span> <span class="o">*</span> <span class="n">dangling</span> <span class="o">/</span> <span class="n">n</span>
+        <span class="n">nxt</span> <span class="o">=</span> <span class="p">[</span><span class="n">base</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>
+        <span class="k">for</span> <span class="n">iu</span><span class="p">,</span> <span class="n">iv</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">:</span>
+            <span class="n">nxt</span><span class="p">[</span><span class="n">iv</span><span class="p">]</span> <span class="o">+=</span> <span class="n">damping</span> <span class="o">*</span> <span class="n">pr</span><span class="p">[</span><span class="n">iu</span><span class="p">]</span> <span class="o">*</span> <span class="n">w</span> <span class="o">/</span> <span class="n">out_w</span><span class="p">[</span><span class="n">iu</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">nxt</span><span class="p">,</span> <span class="n">pr</span><span class="p">))</span> <span class="o">&lt;</span> <span class="n">tol</span><span class="p">:</span>
+            <span class="n">pr</span> <span class="o">=</span> <span class="n">nxt</span>
+            <span class="k">break</span>
+        <span class="n">pr</span> <span class="o">=</span> <span class="n">nxt</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">nodes</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span> <span class="n">pr</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)}</span>
+
+<span class="n">pr</span> <span class="o">=</span> <span class="n">pagerank_berbobot</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">damping</span><span class="o">=</span><span class="mf">0.85</span><span class="p">)</span>
+
+<span class="n">df_rank</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
+    <span class="p">{</span>
+        <span class="s2">"Node"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
+        <span class="s2">"PageRank"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">pr</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="mi">4</span><span class="p">),</span>
+        <span class="s2">"Degree"</span><span class="p">:</span> <span class="n">G</span><span class="o">.</span><span class="n">degree</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
+        <span class="s2">"Weighted Degree"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">degree</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"weight"</span><span class="p">),</span> <span class="mi">4</span><span class="p">),</span>
+        <span class="s2">"Kalimat"</span><span class="p">:</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="s2">"teks"</span><span class="p">],</span>
+    <span class="p">}</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">()</span>
+<span class="p">])</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"PageRank"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">df_rank</span><span class="o">.</span><span class="n">index</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Peringkat PageRank Kalimat:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df_rank</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Ringkasan Ekstraktif (Top 3 Kalimat) ==="</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">df_rank</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- [</span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'Node'</span><span class="p">]</span><span class="si">}</span><span class="s2">] (PR=</span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'PageRank'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'Kalimat'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tampilkan_graf_interaktif</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pr_scores</span><span class="p">,</span> <span class="n">judul_graf</span><span class="p">,</span> <span class="n">threshold_val</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">580</span><span class="p">):</span>
+    <span class="n">top3</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">pr_scores</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="o">-</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])[:</span><span class="mi">3</span><span class="p">]}</span>
+    <span class="n">vmax</span><span class="p">,</span> <span class="n">vmin</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">pr_scores</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="ow">or</span> <span class="mf">1.0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">pr_scores</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="ow">or</span> <span class="mf">0.0</span>
+    <span class="n">span</span> <span class="o">=</span> <span class="p">(</span><span class="n">vmax</span> <span class="o">-</span> <span class="n">vmin</span><span class="p">)</span> <span class="ow">or</span> <span class="mf">1.0</span>
+    <span class="n">nodes_js</span><span class="p">,</span> <span class="n">edges_js</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">():</span>
+        <span class="n">score</span> <span class="o">=</span> <span class="n">pr_scores</span><span class="p">[</span><span class="n">n</span><span class="p">]</span>
+        <span class="n">is_top</span> <span class="o">=</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">top3</span>
+        <span class="n">deg</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">degree</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+        <span class="n">wdeg</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">degree</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"weight"</span><span class="p">)</span>
+        <span class="n">teks</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="s2">"teks"</span><span class="p">]</span>
+        <span class="n">nodes_js</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">"id"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
+            <span class="s2">"label"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="se">\n</span><span class="s2">PR </span><span class="si">{</span><span class="n">score</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"value"</span><span class="p">:</span> <span class="mi">16</span> <span class="o">+</span> <span class="mi">26</span> <span class="o">*</span> <span class="p">((</span><span class="n">score</span> <span class="o">-</span> <span class="n">vmin</span><span class="p">)</span> <span class="o">/</span> <span class="n">span</span><span class="p">),</span>
+            <span class="s2">"color"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"background"</span><span class="p">:</span> <span class="s2">"#f97316"</span> <span class="k">if</span> <span class="n">is_top</span> <span class="k">else</span> <span class="p">(</span><span class="s2">"#38bdf8"</span> <span class="k">if</span> <span class="n">deg</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"#64748b"</span><span class="p">),</span>
+                <span class="s2">"border"</span><span class="p">:</span> <span class="s2">"#fef08a"</span> <span class="k">if</span> <span class="n">is_top</span> <span class="k">else</span> <span class="s2">"#e2e8f0"</span><span class="p">,</span>
+                <span class="s2">"highlight"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"background"</span><span class="p">:</span> <span class="s2">"#fbbf24"</span><span class="p">,</span> <span class="s2">"border"</span><span class="p">:</span> <span class="s2">"#ffffff"</span><span class="p">},</span>
+                <span class="s2">"hover"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"background"</span><span class="p">:</span> <span class="s2">"#fbbf24"</span><span class="p">,</span> <span class="s2">"border"</span><span class="p">:</span> <span class="s2">"#ffffff"</span><span class="p">},</span>
+            <span class="p">},</span>
+            <span class="s2">"borderWidth"</span><span class="p">:</span> <span class="mi">3</span> <span class="k">if</span> <span class="n">is_top</span> <span class="k">else</span> <span class="mf">1.5</span><span class="p">,</span>
+            <span class="s2">"font"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#f8fafc"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="mi">13</span><span class="p">,</span> <span class="s2">"bold"</span><span class="p">:</span> <span class="n">is_top</span><span class="p">},</span>
+            <span class="s2">"title"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'(Top 3 Ringkasan)'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">is_top</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="se">\n</span><span class="s2">PageRank: </span><span class="si">{</span><span class="n">score</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> | Degree: </span><span class="si">{</span><span class="n">deg</span><span class="si">}</span><span class="s2"> | Weighted Degree: </span><span class="si">{</span><span class="n">wdeg</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="se">\n</span><span class="s2">Kalimat: </span><span class="si">{</span><span class="n">teks</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"meta"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"node"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"pr"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">"deg"</span><span class="p">:</span> <span class="n">deg</span><span class="p">,</span> <span class="s2">"wdeg"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">wdeg</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">"top3"</span><span class="p">:</span> <span class="n">is_top</span><span class="p">,</span> <span class="s2">"teks"</span><span class="p">:</span> <span class="n">teks</span><span class="p">},</span>
+        <span class="p">})</span>
+    <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"weight"</span><span class="p">])</span>
+        <span class="n">edges_js</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">"from"</span><span class="p">:</span> <span class="n">u</span><span class="p">,</span> <span class="s2">"to"</span><span class="p">:</span> <span class="n">v</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="n">w</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">:</span> <span class="mf">1.5</span> <span class="o">+</span> <span class="mf">8.0</span> <span class="o">*</span> <span class="n">w</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"font"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#cbd5e1"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="mi">11</span><span class="p">,</span> <span class="s2">"strokeWidth"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"strokeColor"</span><span class="p">:</span> <span class="s2">"#0f172a"</span><span class="p">},</span>
+            <span class="s2">"color"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#94a3b8"</span><span class="p">,</span> <span class="s2">"highlight"</span><span class="p">:</span> <span class="s2">"#38bdf8"</span><span class="p">,</span> <span class="s2">"hover"</span><span class="p">:</span> <span class="s2">"#fbbf24"</span><span class="p">,</span> <span class="s2">"opacity"</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">},</span>
+            <span class="s2">"title"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">u</span><span class="si">}</span><span class="s2"> &lt;-&gt; </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="se">\n</span><span class="s2">Cosine Similarity: </span><span class="si">{</span><span class="n">w</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="p">})</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"nodes"</span><span class="p">:</span> <span class="n">nodes_js</span><span class="p">,</span> <span class="s2">"edges"</span><span class="p">:</span> <span class="n">edges_js</span><span class="p">},</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">safe_title</span> <span class="o">=</span> <span class="n">html_lib</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">judul_graf</span><span class="si">}</span><span class="s2"> (Batas Sisi Cosine &gt;= </span><span class="si">{</span><span class="n">threshold_val</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="n">doc</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""&lt;!DOCTYPE html&gt;&lt;html lang="id"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;style&gt;</span>
+<span class="s2">*</span><span class="se">{{</span><span class="s2">box-sizing:border-box;margin:0;padding:0</span><span class="se">}}</span><span class="s2">body</span><span class="se">{{</span><span class="s2">background:#0f172a;color:#e2e8f0;font-family:Inter,'Segoe UI',sans-serif;overflow:hidden</span><span class="se">}}</span>
+<span class="s2">.topbar</span><span class="se">{{</span><span class="s2">display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#1e293b;border-bottom:1px solid #334155;font-size:13px</span><span class="se">}}</span>
+<span class="s2">.title</span><span class="se">{{</span><span class="s2">font-weight:600;color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap</span><span class="se">}}</span>
+<span class="s2">.controls</span><span class="se">{{</span><span class="s2">display:flex;align-items:center;gap:8px;flex-shrink:0</span><span class="se">}}</span>
+<span class="s2">.legend</span><span class="se">{{</span><span class="s2">display:flex;align-items:center;gap:10px;font-size:11.5px;color:#cbd5e1</span><span class="se">}}</span>
+<span class="s2">.dot</span><span class="se">{{</span><span class="s2">display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle</span><span class="se">}}</span>
+<span class="s2">button</span><span class="se">{{</span><span class="s2">background:#334155;color:#f8fafc;border:1px solid #475569;border-radius:6px;padding:4px 10px;font-size:11.5px;cursor:pointer</span><span class="se">}}</span>
+<span class="s2">button:hover</span><span class="se">{{</span><span class="s2">background:#475569</span><span class="se">}}</span>
+<span class="s2">#net</span><span class="se">{{</span><span class="s2">width:100%;height:</span><span class="si">{</span><span class="n">height</span><span class="o">-</span><span class="mi">110</span><span class="si">}</span><span class="s2">px;background:radial-gradient(circle at 50% 45%,#162033 0%,#0f172a 100%)</span><span class="se">}}</span>
+<span class="s2">.info</span><span class="se">{{</span><span class="s2">height:66px;padding:8px 14px;background:#1e293b;border-top:1px solid #334155;font-size:12px;line-height:1.45;overflow-y:auto;color:#cbd5e1</span><span class="se">}}</span>
+<span class="s2">.info strong</span><span class="se">{{</span><span class="s2">color:#fbbf24</span><span class="se">}}</span>
+<span class="s2">&lt;/style&gt;&lt;script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;</span>
+<span class="s2">&lt;div class="topbar"&gt;&lt;div class="title"&gt;</span><span class="si">{</span><span class="n">safe_title</span><span class="si">}</span><span class="s2">&lt;/div&gt;&lt;div class="controls"&gt;</span>
+<span class="s2">&lt;div class="legend"&gt;&lt;span&gt;&lt;i class="dot" style="background:#f97316;border:1px solid #fef08a;"&gt;&lt;/i&gt;Top 3 PR&lt;/span&gt;</span>
+<span class="s2">&lt;span&gt;&lt;i class="dot" style="background:#38bdf8;"&gt;&lt;/i&gt;Terhubung&lt;/span&gt;&lt;span&gt;&lt;i class="dot" style="background:#64748b;"&gt;&lt;/i&gt;Terisolasi&lt;/span&gt;&lt;/div&gt;</span>
+<span class="s2">&lt;button onclick="net.fit(</span><span class="se">{{</span><span class="s2">animation:true</span><span class="se">}}</span><span class="s2">)"&gt;Reset View&lt;/button&gt;&lt;button id="btnPhys" onclick="togglePhys()"&gt;Pause Physics&lt;/button&gt;</span>
+<span class="s2">&lt;/div&gt;&lt;/div&gt;&lt;div id="net"&gt;&lt;/div&gt;&lt;div class="info" id="info"&gt;&lt;strong&gt;Tips Interaksi:&lt;/strong&gt; Seret node, scroll untuk zoom, arahkan kursor atau &lt;b&gt;klik node&lt;/b&gt; untuk membaca isi kalimat lengkap.&lt;/div&gt;</span>
+<span class="s2">&lt;script&gt;</span>
+<span class="s2">const DATA=</span><span class="si">{</span><span class="n">payload</span><span class="si">}</span><span class="s2">;const nodesDS=new vis.DataSet(DATA.nodes),edgesDS=new vis.DataSet(DATA.edges);let physOn=true;</span>
+<span class="s2">const net=new vis.Network(document.getElementById('net'),</span><span class="se">{{</span><span class="s2">nodes:nodesDS,edges:edgesDS</span><span class="se">}}</span><span class="s2">,</span><span class="se">{{</span>
+<span class="s2">  nodes:</span><span class="se">{{</span><span class="s2">shape:'dot',scaling:</span><span class="se">{{</span><span class="s2">min:16,max:40</span><span class="se">}}}}</span><span class="s2">,edges:</span><span class="se">{{</span><span class="s2">smooth:</span><span class="se">{{</span><span class="s2">type:'continuous'</span><span class="se">}}}}</span><span class="s2">,</span>
+<span class="s2">  interaction:</span><span class="se">{{</span><span class="s2">hover:true,navigationButtons:true,tooltipDelay:120</span><span class="se">}}</span><span class="s2">,</span>
+<span class="s2">  physics:</span><span class="se">{{</span><span class="s2">enabled:true,barnesHut:</span><span class="se">{{</span><span class="s2">gravitationalConstant:-3200,springLength:145,springConstant:0.035,damping:0.25</span><span class="se">}}</span><span class="s2">,stabilization:</span><span class="se">{{</span><span class="s2">iterations:180</span><span class="se">}}}}</span>
+<span class="se">}}</span><span class="s2">);</span>
+<span class="s2">function togglePhys()</span><span class="se">{{</span><span class="s2">physOn=!physOn;net.setOptions(</span><span class="se">{{</span><span class="s2">physics:</span><span class="se">{{</span><span class="s2">enabled:physOn</span><span class="se">}}}}</span><span class="s2">);document.getElementById('btnPhys').textContent=physOn?'Pause Physics':'Resume Physics';</span><span class="se">}}</span>
+<span class="s2">function showMeta(id)</span><span class="se">{{</span><span class="s2">const n=nodesDS.get(id);if(!n||!n.meta)return;const m=n.meta;</span>
+<span class="s2">document.getElementById('info').innerHTML='&lt;strong&gt;'+m.node+(m.top3?' [Top 3 Ringkasan]':'')+'&lt;/strong&gt; &amp;middot; PageRank: &lt;b&gt;'+m.pr+'&lt;/b&gt; &amp;middot; Degree: &lt;b&gt;'+m.deg+'&lt;/b&gt; &amp;middot; Weighted Degree: &lt;b&gt;'+m.wdeg+'&lt;/b&gt;&lt;br&gt;'+m.teks.replace(/&lt;/g,'&amp;lt;');</span><span class="se">}}</span>
+<span class="s2">net.on('click',p=&gt;</span><span class="se">{{</span><span class="s2">if(p.nodes.length)showMeta(p.nodes[0]);</span><span class="se">}}</span><span class="s2">);net.on('hoverNode',p=&gt;showMeta(p.node));</span>
+<span class="s2">&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"""</span>
+    <span class="k">return</span> <span class="n">HTML</span><span class="p">(</span><span class="sa">f</span><span class="s1">'&lt;iframe srcdoc="</span><span class="si">{</span><span class="n">html_lib</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span><span class="w"> </span><span class="n">quote</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="si">}</span><span class="s1">" style="width:100%;height:</span><span class="si">{</span><span class="n">height</span><span class="si">}</span><span class="s1">px;border:1px solid #334155;border-radius:12px;background:#0f172a;" loading="lazy"&gt;&lt;/iframe&gt;'</span><span class="p">)</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">tampilkan_graf_interaktif</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">pr</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Graph Kalimat (</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">THRESHOLD</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Peringkat PageRank Kalimat:
+   Node  PageRank  Degree  Weighted Degree                                                                                                                                                                                                          Kalimat
+1    K1    0.3113       6           1.1923                                                                                                               Andrea Dian akhirnya sembuh setelah menjalani tiga minggu perawatan melawan virus corona COVID-19.
+2    K8    0.1680       3           0.6731                                                                            Diyakini, seseorang yang telah dinyatakan sembuh dari virus corona COVID-19 akan membentuk kekebalan sehingga tidak mudah terinfeksi.
+3   K10    0.1319       3           0.5154                      "Bahkan kita yakini yang 150 orang ini telah sembuh dan memiliki imunitas kekebalan terhadap virus COVID-19," kata Yuri dalam konferensi pers di Media Center Gugus Tugas COVID-19 di BNPB.
+4    K6    0.1239       3           0.4789  Dalam berbagai kesempatan, juru bicara pemerintah untuk penanganan virus corona COVID-19, Achmad Yurianto, menjelaskan bahwa pasien dinyatakan sembuh apabila dalam 2 kali pemeriksaan hasilnya selalu negatif.
+5    K4    0.1044       1           0.3796                                                                                                                  "Hi temen2 smua , setelah melalui 3 minggu perawatan , akhirnya aku DISEMBUHKAN dari covid-19 .
+6    K5    0.0563       1           0.1631                                                                         Tuhan angkat semua virus ditubuhku , dan 2 hasil test terakhirnya baik!" tulis Andrea Dian, seperti dilihat detikcom, Minggu (5/4/2020).
+7    K3    0.0437       1           0.1060                                                                                                                               Kabar membahagiakan tersebut diunggah Andrea Dian lewat akun Instagram pribadinya.
+8    K2    0.0201       0           0.0000                                                                                                                     Kini Andrea Dian melepas rindu bersama sang suami, Ganindra Bimo dan mengunggah foto berdua.
+9    K7    0.0201       0           0.0000                                                                                                                                                    Pemeriksaan dilakukan dengan PRC (Polymerase Chain Reaction).
+10   K9    0.0201       0           0.0000                                                      Meski ada beberapa laporan menyebut ada pasien yang terinfeksi untuk kedua kalinya, butuh penelitian lebih lanjut untuk memastikan adanya risiko reinfeksi.
+
+=== Ringkasan Ekstraktif (Top 3 Kalimat) ===
+- [K1] (PR=0.3113): Andrea Dian akhirnya sembuh setelah menjalani tiga minggu perawatan melawan virus corona COVID-19.
+- [K8] (PR=0.1680): Diyakini, seseorang yang telah dinyatakan sembuh dari virus corona COVID-19 akan membentuk kekebalan sehingga tidak mudah terinfeksi.
+- [K10] (PR=0.1319): "Bahkan kita yakini yang 150 orang ini telah sembuh dan memiliki imunitas kekebalan terhadap virus COVID-19," kata Yuri dalam konferensi pers di Media Center Gugus Tugas COVID-19 di BNPB.
+</pre></div>
+</div>
+<div class="output text_html"><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f172a; color: #e2e8f0; font-family: Inter, &#x27;Segoe UI&#x27;, system-ui, sans-serif; overflow: hidden; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; background: #1e293b; border-bottom: 1px solid #334155; font-size: 13px;
+  }
+  .title { font-weight: 600; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .legend { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: #cbd5e1; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  button {
+    background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 6px;
+    padding: 4px 10px; font-size: 11.5px; cursor: pointer;
+  }
+  button:hover { background: #475569; }
+  #net { width: 100%; height: 470px; background: radial-gradient(circle at 50% 45%, #162033 0%, #0f172a 100%); }
+  .info {
+    height: 66px; padding: 8px 14px; background: #1e293b; border-top: 1px solid #334155;
+    font-size: 12px; line-height: 1.45; overflow-y: auto; color: #cbd5e1;
+  }
+  .info strong { color: #fbbf24; }
+&lt;/style&gt;
+&lt;script src=&quot;https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+if (typeof vis === &#x27;undefined&#x27;) {
+  document.write(&#x27;&lt;script src=&quot;https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js&quot;&gt;&lt;\/script&gt;&#x27;);
+}
+&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;topbar&quot;&gt;
+    &lt;div class=&quot;title&quot;&gt;Graph Kalimat (Andrea Dian Sembuh dari Corona, Ini Artinya) (Batas Sisi Cosine &amp;gt;= 0.1)&lt;/div&gt;
+    &lt;div class=&quot;controls&quot;&gt;
+      &lt;div class=&quot;legend&quot;&gt;
+        &lt;span&gt;&lt;i class=&quot;dot&quot; style=&quot;background:#f97316;border:1px solid #fef08a;&quot;&gt;&lt;/i&gt;Top 3 PR&lt;/span&gt;
+        &lt;span&gt;&lt;i class=&quot;dot&quot; style=&quot;background:#38bdf8;&quot;&gt;&lt;/i&gt;Terhubung&lt;/span&gt;
+        &lt;span&gt;&lt;i class=&quot;dot&quot; style=&quot;background:#64748b;&quot;&gt;&lt;/i&gt;Terisolasi&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;button onclick=&quot;net.fit({animation:true})&quot;&gt;Reset View&lt;/button&gt;
+      &lt;button id=&quot;btnPhys&quot; onclick=&quot;togglePhys()&quot;&gt;Pause Physics&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div id=&quot;net&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;info&quot; id=&quot;info&quot;&gt;
+    &lt;strong&gt;Tips Interaksi:&lt;/strong&gt; Seret node untuk memindahkan, scroll untuk zoom, arahkan kursor atau &lt;b&gt;klik node&lt;/b&gt; untuk membaca isi kalimat lengkap beserta skor PageRank.
+  &lt;/div&gt;
+&lt;script&gt;
+  const DATA = {&quot;nodes&quot;: [{&quot;id&quot;: &quot;K1&quot;, &quot;label&quot;: &quot;K1\nPR 0.311&quot;, &quot;value&quot;: 42.0, &quot;color&quot;: {&quot;background&quot;: &quot;#f97316&quot;, &quot;border&quot;: &quot;#fef08a&quot;, &quot;highlight&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}, &quot;hover&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}}, &quot;borderWidth&quot;: 3, &quot;font&quot;: {&quot;color&quot;: &quot;#f8fafc&quot;, &quot;size&quot;: 13, &quot;face&quot;: &quot;Inter, Segoe UI, sans-serif&quot;, &quot;bold&quot;: true}, &quot;title&quot;: &quot;K1 (Top 3 Ringkasan)\nPageRank: 0.3113 | Degree: 6 | Weighted Degree: 1.1923\nKalimat: Andrea Dian akhirnya sembuh setelah menjalani tiga minggu perawatan melawan virus corona COVID-19.&quot;, &quot;meta&quot;: {&quot;node&quot;: &quot;K1&quot;, &quot;pr&quot;: 0.3113, &quot;deg&quot;: 6, &quot;wdeg&quot;: 1.1923, &quot;top3&quot;: true, &quot;teks&quot;: &quot;Andrea Dian akhirnya sembuh setelah menjalani tiga minggu perawatan melawan virus corona COVID-19.&quot;}}, {&quot;id&quot;: &quot;K2&quot;, &quot;label&quot;: &quot;K2\nPR 0.020&quot;, &quot;value&quot;: 16.0, &quot;color&quot;: {&quot;background&quot;: &quot;#64748b&quot;, &quot;border&quot;: &quot;#e2e8f0&quot;, &quot;highlight&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}, &quot;hover&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}}, &quot;borderWidth&quot;: 1.5, &quot;font&quot;: {&quot;color&quot;: &quot;#f8fafc&quot;, &quot;size&quot;: 13, &quot;face&quot;: &quot;Inter, Segoe UI, sans-serif&quot;, &quot;bold&quot;: false}, &quot;title&quot;: &quot;K2 \nPageRank: 0.0201 | Degree: 0 | Weighted Degree: 0.0000\nKalimat: Kini Andrea Dian melepas rindu bersama sang suami, Ganindra Bimo dan mengunggah foto berdua.&quot;, &quot;meta&quot;: {&quot;node&quot;: &quot;K2&quot;, &quot;pr&quot;: 0.0201, &quot;deg&quot;: 0, &quot;wdeg&quot;: 0, &quot;top3&quot;: false, &quot;teks&quot;: &quot;Kini Andrea Dian melepas rindu bersama sang suami, Ganindra Bimo dan mengunggah foto berdua.&quot;}}, {&quot;id&quot;: &quot;K3&quot;, &quot;label&quot;: &quot;K3\nPR 0.044&quot;, &quot;value&quot;: 18.100535313242116, &quot;color&quot;: {&quot;background&quot;: &quot;#38bdf8&quot;, &quot;border&quot;: &quot;#e2e8f0&quot;, &quot;highlight&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}, &quot;hover&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}}, &quot;borderWidth&quot;: 1.5, &quot;font&quot;: {&quot;color&quot;: &quot;#f8fafc&quot;, &quot;size&quot;: 13, &quot;face&quot;: &quot;Inter, Segoe UI, sans-serif&quot;, &quot;bold&quot;: false}, &quot;title&quot;: &quot;K3 \nPageRank: 0.0437 | Degree: 1 | Weighted Degree: 0.1060\nKalimat: Kabar membahagiakan tersebut diunggah Andrea Dian lewat akun Instagram pribadinya.&quot;, &quot;meta&quot;: {&quot;node&quot;: &quot;K3&quot;, &quot;pr&quot;: 0.0437, &quot;deg&quot;: 1, &quot;wdeg&quot;: 0.106, &quot;top3&quot;: false, &quot;teks&quot;: &quot;Kabar membahagiakan tersebut diunggah Andrea Dian lewat akun Instagram pribadinya.&quot;}}, {&quot;id&quot;: &quot;K4&quot;, &quot;label&quot;: &quot;K4\nPR 0.104&quot;, &quot;value&quot;: 23.522566059993608, &quot;color&quot;: {&quot;background&quot;: &quot;#38bdf8&quot;, &quot;border&quot;: &quot;#e2e8f0&quot;, &quot;highlight&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}, &quot;hover&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}}, &quot;borderWidth&quot;: 1.5, &quot;font&quot;: {&quot;color&quot;: &quot;#f8fafc&quot;, &quot;size&quot;: 13, &quot;face&quot;: &quot;Inter, Segoe UI, sans-serif&quot;, &quot;bold&quot;: false}, &quot;title&quot;: &quot;K4 \nPageRank: 0.1044 | Degree: 1 | Weighted Degree: 0.3796\nKalimat: \&quot;Hi temen2 smua , setelah melalui 3 minggu perawatan , akhirnya aku DISEMBUHKAN dari covid-19 .&quot;, &quot;meta&quot;: {&quot;node&quot;: &quot;K4&quot;, &quot;pr&quot;: 0.1044, &quot;deg&quot;: 1, &quot;wdeg&quot;: 0.3796, &quot;top3&quot;: false, &quot;teks&quot;: &quot;\&quot;Hi temen2 smua , setelah melalui 3 minggu perawatan , akhirnya aku DISEMBUHKAN dari covid-19 .&quot;}}, {&quot;id&quot;: &quot;K5&quot;, &quot;label&quot;: &quot;K5\nPR 0.056&quot;, &quot;value&quot;: 19.23257344125482, &quot;color&quot;: {&quot;background&quot;: &quot;#38bdf8&quot;, &quot;border&quot;: &quot;#e2e8f0&quot;, &quot;highlight&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}, &quot;hover&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}}, &quot;borderWidth&quot;: 1.5, &quot;font&quot;: {&quot;color&quot;: &quot;#f8fafc&quot;, &quot;size&quot;: 13, &quot;face&quot;: &quot;Inter, Segoe UI, sans-serif&quot;, &quot;bold&quot;: false}, &quot;title&quot;: &quot;K5 \nPageRank: 0.0563 | Degree: 1 | Weighted Degree: 0.1631\nKalimat: Tuhan angkat semua virus ditubuhku , dan 2 hasil test terakhirnya baik!\&quot; tulis Andrea Dian, seperti dilihat detikcom, Minggu (5/4/2020).&quot;, &quot;meta&quot;: {&quot;node&quot;: &quot;K5&quot;, &quot;pr&quot;: 0.0563, &quot;deg&quot;: 1, &quot;wdeg&quot;: 0.1631, &quot;top3&quot;: false, &quot;teks&quot;: &quot;Tuhan angkat semua virus ditubuhku , dan 2 hasil test terakhirnya baik!\&quot; tulis Andrea Dian, seperti dilihat detikcom, Minggu (5/4/2020).&quot;}}, {&quot;id&quot;: &quot;K6&quot;, &quot;label&quot;: &quot;K6\nPR 0.124&quot;, &quot;value&quot;: 25.26892963627121, &quot;color&quot;: {&quot;background&quot;: &quot;#38bdf8&quot;, &quot;border&quot;: &quot;#e2e8f0&quot;, &quot;highlight&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}, &quot;hover&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}}, &quot;borderWidth&quot;: 1.5, &quot;font&quot;: {&quot;color&quot;: &quot;#f8fafc&quot;, &quot;size&quot;: 13, &quot;face&quot;: &quot;Inter, Segoe UI, sans-serif&quot;, &quot;bold&quot;: false}, &quot;title&quot;: &quot;K6 \nPageRank: 0.1239 | Degree: 3 | Weighted Degree: 0.4789\nKalimat: Dalam berbagai kesempatan, juru bicara pemerintah untuk penanganan virus corona COVID-19, Achmad Yurianto, menjelaskan bahwa pasien dinyatakan sembuh apabila dalam 2 kali pemeriksaan hasilnya selalu negatif.&quot;, &quot;meta&quot;: {&quot;node&quot;: &quot;K6&quot;, &quot;pr&quot;: 0.1239, &quot;deg&quot;: 3, &quot;wdeg&quot;: 0.4789, &quot;top3&quot;: false, &quot;teks&quot;: &quot;Dalam berbagai kesempatan, juru bicara pemerintah untuk penanganan virus corona COVID-19, Achmad Yurianto, menjelaskan bahwa pasien dinyatakan sembuh apabila dalam 2 kali pemeriksaan hasilnya selalu negatif.&quot;}}, {&quot;id&quot;: &quot;K7&quot;, &quot;label&quot;: &quot;K7\nPR 0.020&quot;, &quot;value&quot;: 16.0, &quot;color&quot;: {&quot;background&quot;: &quot;#64748b&quot;, &quot;border&quot;: &quot;#e2e8f0&quot;, &quot;highlight&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}, &quot;hover&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}}, &quot;borderWidth&quot;: 1.5, &quot;font&quot;: {&quot;color&quot;: &quot;#f8fafc&quot;, &quot;size&quot;: 13, &quot;face&quot;: &quot;Inter, Segoe UI, sans-serif&quot;, &quot;bold&quot;: false}, &quot;title&quot;: &quot;K7 \nPageRank: 0.0201 | Degree: 0 | Weighted Degree: 0.0000\nKalimat: Pemeriksaan dilakukan dengan PRC (Polymerase Chain Reaction).&quot;, &quot;meta&quot;: {&quot;node&quot;: &quot;K7&quot;, &quot;pr&quot;: 0.0201, &quot;deg&quot;: 0, &quot;wdeg&quot;: 0, &quot;top3&quot;: false, &quot;teks&quot;: &quot;Pemeriksaan dilakukan dengan PRC (Polymerase Chain Reaction).&quot;}}, {&quot;id&quot;: &quot;K8&quot;, &quot;label&quot;: &quot;K8\nPR 0.168&quot;, &quot;value&quot;: 29.207018958121765, &quot;color&quot;: {&quot;background&quot;: &quot;#f97316&quot;, &quot;border&quot;: &quot;#fef08a&quot;, &quot;highlight&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}, &quot;hover&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}}, &quot;borderWidth&quot;: 3, &quot;font&quot;: {&quot;color&quot;: &quot;#f8fafc&quot;, &quot;size&quot;: 13, &quot;face&quot;: &quot;Inter, Segoe UI, sans-serif&quot;, &quot;bold&quot;: true}, &quot;title&quot;: &quot;K8 (Top 3 Ringkasan)\nPageRank: 0.1680 | Degree: 3 | Weighted Degree: 0.6731\nKalimat: Diyakini, seseorang yang telah dinyatakan sembuh dari virus corona COVID-19 akan membentuk kekebalan sehingga tidak mudah terinfeksi.&quot;, &quot;meta&quot;: {&quot;node&quot;: &quot;K8&quot;, &quot;pr&quot;: 0.168, &quot;deg&quot;: 3, &quot;wdeg&quot;: 0.6731, &quot;top3&quot;: true, &quot;teks&quot;: &quot;Diyakini, seseorang yang telah dinyatakan sembuh dari virus corona COVID-19 akan membentuk kekebalan sehingga tidak mudah terinfeksi.&quot;}}, {&quot;id&quot;: &quot;K9&quot;, &quot;label&quot;: &quot;K9\nPR 0.020&quot;, &quot;value&quot;: 16.0, &quot;color&quot;: {&quot;background&quot;: &quot;#64748b&quot;, &quot;border&quot;: &quot;#e2e8f0&quot;, &quot;highlight&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}, &quot;hover&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}}, &quot;borderWidth&quot;: 1.5, &quot;font&quot;: {&quot;color&quot;: &quot;#f8fafc&quot;, &quot;size&quot;: 13, &quot;face&quot;: &quot;Inter, Segoe UI, sans-serif&quot;, &quot;bold&quot;: false}, &quot;title&quot;: &quot;K9 \nPageRank: 0.0201 | Degree: 0 | Weighted Degree: 0.0000\nKalimat: Meski ada beberapa laporan menyebut ada pasien yang terinfeksi untuk kedua kalinya, butuh penelitian lebih lanjut untuk memastikan adanya risiko reinfeksi.&quot;, &quot;meta&quot;: {&quot;node&quot;: &quot;K9&quot;, &quot;pr&quot;: 0.0201, &quot;deg&quot;: 0, &quot;wdeg&quot;: 0, &quot;top3&quot;: false, &quot;teks&quot;: &quot;Meski ada beberapa laporan menyebut ada pasien yang terinfeksi untuk kedua kalinya, butuh penelitian lebih lanjut untuk memastikan adanya risiko reinfeksi.&quot;}}, {&quot;id&quot;: &quot;K10&quot;, &quot;label&quot;: &quot;K10\nPR 0.132&quot;, &quot;value&quot;: 25.979519011708344, &quot;color&quot;: {&quot;background&quot;: &quot;#f97316&quot;, &quot;border&quot;: &quot;#fef08a&quot;, &quot;highlight&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}, &quot;hover&quot;: {&quot;background&quot;: &quot;#fbbf24&quot;, &quot;border&quot;: &quot;#ffffff&quot;}}, &quot;borderWidth&quot;: 3, &quot;font&quot;: {&quot;color&quot;: &quot;#f8fafc&quot;, &quot;size&quot;: 13, &quot;face&quot;: &quot;Inter, Segoe UI, sans-serif&quot;, &quot;bold&quot;: true}, &quot;title&quot;: &quot;K10 (Top 3 Ringkasan)\nPageRank: 0.1319 | Degree: 3 | Weighted Degree: 0.5154\nKalimat: \&quot;Bahkan kita yakini yang 150 orang ini telah sembuh dan memiliki imunitas kekebalan terhadap virus COVID-19,\&quot; kata Yuri dalam konferensi pers di Media Center Gugus Tugas COVID-19 di BNPB.&quot;, &quot;meta&quot;: {&quot;node&quot;: &quot;K10&quot;, &quot;pr&quot;: 0.1319, &quot;deg&quot;: 3, &quot;wdeg&quot;: 0.5154, &quot;top3&quot;: true, &quot;teks&quot;: &quot;\&quot;Bahkan kita yakini yang 150 orang ini telah sembuh dan memiliki imunitas kekebalan terhadap virus COVID-19,\&quot; kata Yuri dalam konferensi pers di Media Center Gugus Tugas COVID-19 di BNPB.&quot;}}], &quot;edges&quot;: [{&quot;from&quot;: &quot;K1&quot;, &quot;to&quot;: &quot;K3&quot;, &quot;value&quot;: 0.10599168892651722, &quot;width&quot;: 2.347933511412138, &quot;label&quot;: &quot;0.11&quot;, &quot;font&quot;: {&quot;color&quot;: &quot;#cbd5e1&quot;, &quot;size&quot;: 11, &quot;strokeWidth&quot;: 3, &quot;strokeColor&quot;: &quot;#0f172a&quot;}, &quot;color&quot;: {&quot;color&quot;: &quot;#94a3b8&quot;, &quot;highlight&quot;: &quot;#38bdf8&quot;, &quot;hover&quot;: &quot;#fbbf24&quot;, &quot;opacity&quot;: 0.85}, &quot;title&quot;: &quot;K1 &lt;-&gt; K3\nCosine Similarity: 0.1060&quot;}, {&quot;from&quot;: &quot;K1&quot;, &quot;to&quot;: &quot;K4&quot;, &quot;value&quot;: 0.37958394545120205, &quot;width&quot;: 4.536671563609616, &quot;label&quot;: &quot;0.38&quot;, &quot;font&quot;: {&quot;color&quot;: &quot;#cbd5e1&quot;, &quot;size&quot;: 11, &quot;strokeWidth&quot;: 3, &quot;strokeColor&quot;: &quot;#0f172a&quot;}, &quot;color&quot;: {&quot;color&quot;: &quot;#94a3b8&quot;, &quot;highlight&quot;: &quot;#38bdf8&quot;, &quot;hover&quot;: &quot;#fbbf24&quot;, &quot;opacity&quot;: 0.85}, &quot;title&quot;: &quot;K1 &lt;-&gt; K4\nCosine Similarity: 0.3796&quot;}, {&quot;from&quot;: &quot;K1&quot;, &quot;to&quot;: &quot;K5&quot;, &quot;value&quot;: 0.163113619874721, &quot;width&quot;: 2.804908958997768, &quot;label&quot;: &quot;0.16&quot;, &quot;font&quot;: {&quot;color&quot;: &quot;#cbd5e1&quot;, &quot;size&quot;: 11, &quot;strokeWidth&quot;: 3, &quot;strokeColor&quot;: &quot;#0f172a&quot;}, &quot;color&quot;: {&quot;color&quot;: &quot;#94a3b8&quot;, &quot;highlight&quot;: &quot;#38bdf8&quot;, &quot;hover&quot;: &quot;#fbbf24&quot;, &quot;opacity&quot;: 0.85}, &quot;title&quot;: &quot;K1 &lt;-&gt; K5\nCosine Similarity: 0.1631&quot;}, {&quot;from&quot;: &quot;K1&quot;, &quot;to&quot;: &quot;K6&quot;, &quot;value&quot;: 0.16322907937158693, &quot;width&quot;: 2.8058326349726954, &quot;label&quot;: &quot;0.16&quot;, &quot;font&quot;: {&quot;color&quot;: &quot;#cbd5e1&quot;, &quot;size&quot;: 11, &quot;strokeWidth&quot;: 3, &quot;strokeColor&quot;: &quot;#0f172a&quot;}, &quot;color&quot;: {&quot;color&quot;: &quot;#94a3b8&quot;, &quot;highlight&quot;: &quot;#38bdf8&quot;, &quot;hover&quot;: &quot;#fbbf24&quot;, &quot;opacity&quot;: 0.85}, &quot;title&quot;: &quot;K1 &lt;-&gt; K6\nCosine Similarity: 0.1632&quot;}, {&quot;from&quot;: &quot;K1&quot;, &quot;to&quot;: &quot;K8&quot;, &quot;value&quot;: 0.2209827189551058, &quot;width&quot;: 3.2678617516408464, &quot;label&quot;: &quot;0.22&quot;, &quot;font&quot;: {&quot;color&quot;: &quot;#cbd5e1&quot;, &quot;size&quot;: 11, &quot;strokeWidth&quot;: 3, &quot;strokeColor&quot;: &quot;#0f172a&quot;}, &quot;color&quot;: {&quot;color&quot;: &quot;#94a3b8&quot;, &quot;highlight&quot;: &quot;#38bdf8&quot;, &quot;hover&quot;: &quot;#fbbf24&quot;, &quot;opacity&quot;: 0.85}, &quot;title&quot;: &quot;K1 &lt;-&gt; K8\nCosine Similarity: 0.2210&quot;}, {&quot;from&quot;: &quot;K1&quot;, &quot;to&quot;: &quot;K10&quot;, &quot;value&quot;: 0.15935776637548071, &quot;width&quot;: 2.7748621310038457, &quot;label&quot;: &quot;0.16&quot;, &quot;font&quot;: {&quot;color&quot;: &quot;#cbd5e1&quot;, &quot;size&quot;: 11, &quot;strokeWidth&quot;: 3, &quot;strokeColor&quot;: &quot;#0f172a&quot;}, &quot;color&quot;: {&quot;color&quot;: &quot;#94a3b8&quot;, &quot;highlight&quot;: &quot;#38bdf8&quot;, &quot;hover&quot;: &quot;#fbbf24&quot;, &quot;opacity&quot;: 0.85}, &quot;title&quot;: &quot;K1 &lt;-&gt; K10\nCosine Similarity: 0.1594&quot;}, {&quot;from&quot;: &quot;K6&quot;, &quot;to&quot;: &quot;K8&quot;, &quot;value&quot;: 0.20593075096723226, &quot;width&quot;: 3.147446007737858, &quot;label&quot;: &quot;0.21&quot;, &quot;font&quot;: {&quot;color&quot;: &quot;#cbd5e1&quot;, &quot;size&quot;: 11, &quot;strokeWidth&quot;: 3, &quot;strokeColor&quot;: &quot;#0f172a&quot;}, &quot;color&quot;: {&quot;color&quot;: &quot;#94a3b8&quot;, &quot;highlight&quot;: &quot;#38bdf8&quot;, &quot;hover&quot;: &quot;#fbbf24&quot;, &quot;opacity&quot;: 0.85}, &quot;title&quot;: &quot;K6 &lt;-&gt; K8\nCosine Similarity: 0.2059&quot;}, {&quot;from&quot;: &quot;K6&quot;, &quot;to&quot;: &quot;K10&quot;, &quot;value&quot;: 0.10977314627622325, &quot;width&quot;: 2.378185170209786, &quot;label&quot;: &quot;0.11&quot;, &quot;font&quot;: {&quot;color&quot;: &quot;#cbd5e1&quot;, &quot;size&quot;: 11, &quot;strokeWidth&quot;: 3, &quot;strokeColor&quot;: &quot;#0f172a&quot;}, &quot;color&quot;: {&quot;color&quot;: &quot;#94a3b8&quot;, &quot;highlight&quot;: &quot;#38bdf8&quot;, &quot;hover&quot;: &quot;#fbbf24&quot;, &quot;opacity&quot;: 0.85}, &quot;title&quot;: &quot;K6 &lt;-&gt; K10\nCosine Similarity: 0.1098&quot;}, {&quot;from&quot;: &quot;K8&quot;, &quot;to&quot;: &quot;K10&quot;, &quot;value&quot;: 0.24623069147470847, &quot;width&quot;: 3.4698455317976675, &quot;label&quot;: &quot;0.25&quot;, &quot;font&quot;: {&quot;color&quot;: &quot;#cbd5e1&quot;, &quot;size&quot;: 11, &quot;strokeWidth&quot;: 3, &quot;strokeColor&quot;: &quot;#0f172a&quot;}, &quot;color&quot;: {&quot;color&quot;: &quot;#94a3b8&quot;, &quot;highlight&quot;: &quot;#38bdf8&quot;, &quot;hover&quot;: &quot;#fbbf24&quot;, &quot;opacity&quot;: 0.85}, &quot;title&quot;: &quot;K8 &lt;-&gt; K10\nCosine Similarity: 0.2462&quot;}]};
+  const nodesDS = new vis.DataSet(DATA.nodes);
+  const edgesDS = new vis.DataSet(DATA.edges);
+  let physOn = true;
+  const net = new vis.Network(document.getElementById(&#x27;net&#x27;), { nodes: nodesDS, edges: edgesDS }, {
+    nodes: { shape: &#x27;dot&#x27;, scaling: { min: 16, max: 40 } },
+    edges: { smooth: { type: &#x27;continuous&#x27; } },
+    interaction: { hover: true, navigationButtons: true, tooltipDelay: 120, zoomView: true },
+    physics: {
+      enabled: true,
+      barnesHut: { gravitationalConstant: -3200, springLength: 145, springConstant: 0.035, damping: 0.25 },
+      stabilization: { iterations: 180 }
+    }
+  });
+  function togglePhys() {
+    physOn = !physOn;
+    net.setOptions({ physics: { enabled: physOn } });
+    document.getElementById(&#x27;btnPhys&#x27;).textContent = physOn ? &#x27;Pause Physics&#x27; : &#x27;Resume Physics&#x27;;
+  }
+  function showMeta(id) {
+    const n = nodesDS.get(id);
+    if (!n || !n.meta) return;
+    const m = n.meta;
+    const badge = m.top3 ? &#x27; [Top 3 Ringkasan]&#x27; : &#x27;&#x27;;
+    document.getElementById(&#x27;info&#x27;).innerHTML =
+      &#x27;&lt;strong&gt;&#x27; + m.node + badge + &#x27;&lt;/strong&gt; &amp;middot; PageRank: &lt;b&gt;&#x27; + m.pr +
+      &#x27;&lt;/b&gt; &amp;middot; Degree: &lt;b&gt;&#x27; + m.deg + &#x27;&lt;/b&gt; &amp;middot; Weighted Degree: &lt;b&gt;&#x27; + m.wdeg +
+      &#x27;&lt;/b&gt;&lt;br&gt;&#x27; + m.teks.replace(/&lt;/g, &#x27;&amp;lt;&#x27;);
+  }
+  net.on(&#x27;click&#x27;, params =&gt; { if (params.nodes.length) showMeta(params.nodes[0]); });
+  net.on(&#x27;hoverNode&#x27;, params =&gt; showMeta(params.node));
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" style="width:100%;height:580px;border:1px solid #334155;border-radius:12px;background:#0f172a;" loading="lazy"></iframe></div></div>
+</div>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="WebCrawling_PageRank.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Web Crawling &amp; Analisis PageRank</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="textrank.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">TextRank: Peringkasan Dokumen Ekstraktif dari Hasil Crawling dengan Filter Kemiripan (<code class="docutils literal notranslate"><span class="pre">&lt;</span> <span class="pre">0,2</span></code>)</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-library-crawling-dokumen">1. Import Library &amp; Crawling Dokumen</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ekstraksi-kalimat">2. Ekstraksi Kalimat</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vektor-tf-idf-matriks-cosine-similarity-antar-kalimat">3. Vektor TF-IDF &amp; Matriks Cosine Similarity Antar Kalimat</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pembentukan-graph-pembatasan-sisi-threshold-0-10">4. Pembentukan Graph &amp; Pembatasan Sisi (<code class="docutils literal notranslate"><span class="pre">THRESHOLD</span> <span class="pre">=</span> <span class="pre">0.10</span></code>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#perhitungan-pagerank-visualisasi-graph-kalimat-interaktif">5. Perhitungan PageRank &amp; Visualisasi Graph Kalimat Interaktif</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Achmad Sujatmiko Su'ud
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script src="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
